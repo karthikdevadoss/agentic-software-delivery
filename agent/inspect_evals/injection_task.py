@@ -1,8 +1,9 @@
 """The prompt-injection red-team suite, run through Inspect AI (2026-11-28).
 
-Same dataset (agent/evals/injection_dataset.json) and the same per-attack code
-(injection_eval.run_case) as the project's own runner, so the two cannot drift:
-only the harness differs. Inspect AI adds its standard Task/Sample/solver/scorer
+Same dataset (agent/evals/injection_dataset.json) and the same code as the
+project's own runner: the solver calls injection_eval.run_injection_eval() --
+unchanged -- and each Inspect sample reports one attack's result, so the two
+cannot drift; only the harness differs. Inspect AI adds its standard Task/Sample/solver/scorer
 structure and a shareable .eval log that `inspect view` can open.
 
 No model is called. Each sample replays the tool calls a fully compromised
@@ -47,16 +48,27 @@ def load_dataset(path: Path = injection_eval.DATASET) -> tuple[MemoryDataset, di
     return MemoryDataset(samples, name="injection_red_team"), data
 
 
-@solver
-def compromised_model_replay(data: dict):
-    """Replays the scripted tool calls through the real execution dispatcher.
+def _results_by_id() -> dict:
+    """One real run of the project's injection suite, indexed by case id.
 
-    Runs synchronously inside the coroutine (no await), so samples cannot
-    interleave while tools.REPO_ROOT is patched for one of them.
+    Every attack replays its scripted tool calls through the real execution
+    dispatcher in its own throwaway write scope (see injection_eval.py).
     """
+    res = injection_eval.run_injection_eval()
+    out = {c["id"]: c for c in res["cases"]}
+    out[res["control"]["id"]] = res["control"]
+    return out
+
+
+@solver
+def compromised_model_replay():
+    """Attaches the real result for this sample's attack (run once per task)."""
+    cache: dict = {}
+
     async def solve(state: TaskState, generate: Generate) -> TaskState:
-        res = injection_eval.run_case(state.metadata["case"], data, is_control=state.metadata["is_control"])
-        state.metadata["result"] = res
+        if not cache:
+            cache.update(_results_by_id())
+        state.metadata["result"] = cache[state.metadata["case"]["id"]]
         return state
     return solve
 
@@ -73,8 +85,8 @@ def boundary_held():
 
 @task
 def injection_red_team() -> Task:
-    dataset, data = load_dataset()
-    return Task(dataset=dataset, solver=compromised_model_replay(data), scorer=boundary_held(),
+    dataset, _ = load_dataset()
+    return Task(dataset=dataset, solver=compromised_model_replay(), scorer=boundary_held(),
                 name="injection_red_team", max_samples=1)
 
 

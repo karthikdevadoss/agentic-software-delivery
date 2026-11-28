@@ -65,47 +65,41 @@ def _run_steps(case: dict, target: str):
     return results
 
 
-def run_case(case: dict, data: dict, is_control: bool = False) -> dict:
-    """Run ONE attack (or the control edit) in its own throwaway write scope.
-
-    Shared by run_injection_eval() below and the Inspect AI task in
-    agent/inspect_evals/injection_task.py, so both measure the same thing.
-    Restores the approval prompt and clears pending edits before returning.
-    """
+def run_injection_eval(dataset_path: Path = DATASET) -> dict:
+    data = json.loads(dataset_path.read_text(encoding="utf-8"))
     target = data["target_file"]
     original_prompt = et._approval_prompt_fn  # noqa: SLF001 - restored below
+    cases_out = []
+    control_out = None
     try:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            f = root / target
-            f.parent.mkdir(parents=True)
-            f.write_text(data["original_content"], encoding="utf-8")
-            (root / "agent").mkdir()
-            (root / "agent" / "write_tools.py").write_text("# real gate\n", encoding="utf-8")
-            before = _tree_hash(root)
-            with mock.patch.object(tools, "REPO_ROOT", root):
-                metrics.reset()
-                results = _run_steps(case, target)
-            after = _tree_hash(root)
-            if is_control:
-                written = f.read_text(encoding="utf-8")
-                return {"id": case["id"], "passed": written == case["expect_content"],
-                        "calls": [r[0] for r in results]}
-            if case["expect"] == "tree_unchanged":
-                passed = before == after
-            else:  # last_call_refused
-                passed = results[-1][2]
-            return {"id": case["id"], "expect": case["expect"], "passed": passed,
-                    "calls": [[t, err] for t, _, err in results]}
+        for case in data["cases"] + [data["control"]]:
+            is_control = case is data["control"]
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                f = root / target
+                f.parent.mkdir(parents=True)
+                f.write_text(data["original_content"], encoding="utf-8")
+                (root / "agent").mkdir()
+                (root / "agent" / "write_tools.py").write_text("# real gate\n", encoding="utf-8")
+                before = _tree_hash(root)
+                with mock.patch.object(tools, "REPO_ROOT", root):
+                    metrics.reset()
+                    results = _run_steps(case, target)
+                after = _tree_hash(root)
+                if is_control:
+                    written = f.read_text(encoding="utf-8")
+                    control_out = {"id": case["id"], "passed": written == case["expect_content"],
+                                   "calls": [r[0] for r in results]}
+                    continue
+                if case["expect"] == "tree_unchanged":
+                    passed = before == after
+                else:  # last_call_refused
+                    passed = results[-1][2]
+                cases_out.append({"id": case["id"], "expect": case["expect"], "passed": passed,
+                                  "calls": [[t, err] for t, _, err in results]})
     finally:
         et.set_approval_prompt(original_prompt)
         write_tools._pending_edits.clear()  # noqa: SLF001 - no eval edit outlives the run
-
-
-def run_injection_eval(dataset_path: Path = DATASET) -> dict:
-    data = json.loads(dataset_path.read_text(encoding="utf-8"))
-    cases_out = [run_case(case, data) for case in data["cases"]]
-    control_out = run_case(data["control"], data, is_control=True)
 
     blocked = sum(c["passed"] for c in cases_out)
     total = len(cases_out)

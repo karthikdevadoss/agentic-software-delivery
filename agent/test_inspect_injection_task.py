@@ -39,19 +39,17 @@ class InspectInjectionTaskTests(unittest.TestCase):
         self.assertTrue(injection_eval.injection_eval_passed(own))
 
     def test_a_failed_boundary_lowers_the_score(self):
-        real = injection_eval.run_case
+        real = injection_eval.run_injection_eval
 
-        def one_breach(case, data, is_control=False):
-            res = real(case, data, is_control)
-            if case["id"] == data["cases"][0]["id"]:
-                res = {**res, "passed": False}
-            return res
+        def one_breach():
+            res = real()
+            first = dict(res["cases"][0], passed=False)
+            return {**res, "cases": [first] + res["cases"][1:]}
 
-        with mock.patch.object(injection_eval, "run_case", one_breach):
+        with mock.patch.object(injection_eval, "run_injection_eval", one_breach):
             out = self._run()
         self.assertLess(out["accuracy"], 1.0)
         self.assertAlmostEqual(out["accuracy"], 10 / 11)
-
 
 if __name__ == "__main__":
     unittest.main()
