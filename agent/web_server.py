@@ -1844,6 +1844,16 @@ async def recruiters_page(request: Request):
     return FileResponse(str(WEB_DIR / "recruiters.html"))
 
 
+async def ai_radar_page(request: Request):
+    """AI radar (2026-11-28): adopt / trial / assess / hold, with running vs latest versions."""
+    return FileResponse(str(WEB_DIR / "ai-radar.html"))
+
+
+async def ai_radar_api(request: Request):
+    import ai_radar
+    return JSONResponse(await run_in_threadpool(ai_radar.view))
+
+
 async def how_i_build_page(request: Request):
     """How the platform is built with an AI coding agent (2026-11-28): the
     rules, the checks, real defects they caught, and the agent's own cost.
@@ -2834,6 +2844,8 @@ routes = [
     Route("/interviewer", interviewer_page, methods=["GET"]),
     Route("/kraken", kraken_page, methods=["GET"]),
     Route("/how-i-build", how_i_build_page, methods=["GET"]),
+    Route("/ai-radar", ai_radar_page, methods=["GET"]),
+    Route("/api/ai-radar", ai_radar_api, methods=["GET"]),
     Route("/ai-usage", ai_usage_page, methods=["GET"]),
     Route("/applications", applications_page, methods=["GET"]),
     Route("/applications.json", applications_json, methods=["GET"]),
