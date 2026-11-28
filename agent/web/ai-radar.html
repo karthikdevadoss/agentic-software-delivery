@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI radar — Karthikeyan Devadoss</title>
+<meta name="description" content="What this AI platform uses, is trying, is watching and has decided against, checked weekly against the latest releases. Nothing is listed as in use unless the code uses it.">
+<link rel="stylesheet" href="/interviewer.css">
+<style>
+  .ar-strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+  .ar-stat { border: 1px solid #dcdfe3; background: #fff; padding: 10px 14px; min-width: 120px; }
+  .ar-stat b { display: block; font-size: 1.4rem; line-height: 1.2; }
+  .ar-stat span { font-size: .8rem; color: #545a62; text-transform: uppercase; letter-spacing: .04em; }
+  .ar-ring { margin-top: 34px; }
+  .ar-ring h2 { margin: 0 0 4px; font-size: 1.15rem; }
+  .ar-ring > p { margin: 0 0 12px; color: #545a62; font-size: .95rem; }
+  .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .ar-card { border: 1px solid #dcdfe3; background: #fff; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .ar-card h3 { margin: 0; font-size: 1rem; line-height: 1.3; }
+  .ar-card p { margin: 0; font-size: .92rem; color: #3b4047; line-height: 1.5; }
+  .ar-meta { font-size: .82rem; color: #545a62; }
+  .ar-chip { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 999px; border: 1px solid #dcdfe3;
+             color: #545a62; margin-right: 6px; white-space: nowrap; }
+  .ar-chip.warn { border-color: #b7791f; color: #8a5a12; }
+  .ar-ev a { font-size: .85rem; margin-right: 10px; overflow-wrap: anywhere; }
+  .ar-adopt { border-top: 3px solid #1f4d3d; }
+  .ar-trial { border-top: 3px solid #4a7c59; }
+  .ar-assess { border-top: 3px solid #8a8f96; }
+  .ar-hold { border-top: 3px solid #b7791f; }
+</style>
+</head>
+<body data-surface="ai-radar">
+<div class="navwrap"><nav class="top-nav" id="top-nav" aria-label="Main"></nav></div>
+
+<main class="iv-shell">
+  <p class="iv-eyebrow">Staying current with AI</p>
+  <h1>AI radar</h1>
+  <p class="iv-lede">
+    AI tools change every month. This page shows what this platform uses, what it is
+    trying, what it is watching, and what it has decided against, each with the
+    reason. Versions are checked automatically against the latest releases. Nothing
+    is listed as in use unless the code really uses it, and every claim links to the
+    file that proves it.
+  </p>
+  <p class="iv-links">
+    <a href="/how-i-build">How I build with AI agents</a>
+    <a href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/agent/ai_radar/radar.json">The radar data</a>
+    <a href="/">Home</a>
+  </p>
+
+  <div class="ar-strip" id="ar-strip" aria-live="polite"><div class="ar-stat"><b>…</b><span>Loading</span></div></div>
+  <p class="ar-meta" id="ar-checked"></p>
+
+  <div id="ar-rings"></div>
+
+  <h2 class="iv-sec">How this stays current without anyone remembering</h2>
+  <section class="iv-card">
+    <p>
+      Every Monday a GitHub Action runs a plain script, with no AI model and no cost.
+      It compares the versions this platform runs with the latest releases and flags
+      any review older than its due date. If there is anything to decide, it opens one
+      issue. The repository's instructions for every AI agent, whichever model is
+      working, say to triage that issue before new work. Upgrades still need a
+      person's approval.
+    </p>
+    <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/.github/workflows/ai-radar.yml">The weekly check →</a>
+    <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/AGENTS.md">Instructions for any AI agent →</a>
+  </section>
+
+  <p class="iv-footer">This site sets no cookies and uses no analytics or third-party trackers.</p>
+</main>
+
+<script src="/nav.js"></script>
+<script src="/ai-radar.js"></script>
+</body>
+</html>

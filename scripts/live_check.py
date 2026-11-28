@@ -48,6 +48,7 @@ PAGES = (
     "/kraken",
     "/ai-usage",
     "/how-i-build",
+    "/ai-radar",
     "/recruiters",
     "/healthz",
     "/readyz",

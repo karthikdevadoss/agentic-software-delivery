@@ -93,6 +93,17 @@ Live: https://agentic.karthikdevadoss.com (Kraken page: `/kraken`).
    the owner token); a reviewer's code tour in the README (problem, decisions,
    trade-offs, how to test); port one eval suite to Inspect AI (new dependency).
 
+10. **28 Nov, later the same day.**
+   - README code tour (#82). Inspect AI runs the injection red team as an Inspect task (#83, CI-only dependency in `agent/requirements-evals.txt`).
+   - `/ai-radar` plus a weekly zero-cost check (`.github/workflows/ai-radar.yml`), and `AGENTS.md` (rules for any AI agent) (#84).
+   - GitHub profile README refreshed (repo `karthikdevadoss/karthikdevadoss`, PR 1).
+   - Standing Interview corpus: NRG dates aligned to the CV (Mar 2022), rebuilt and redeployed.
+   - **Open, needs the owner:**
+     - (a) GitHub settings the session cannot change: the repo About box (description, website `https://agentic.karthikdevadoss.com`, topics), pinning the repo, and verifying the commit email.
+     - (b) The featured Workbench run (saravanan): owner token or approval to run it.
+     - (c) Moving the agent's default model from claude-sonnet-5 to 5.5 after an eval comparison (costs model calls; needs approval).
+     - (d) The proposed "Build story" page: awaiting three decisions recorded in the private repo `current/CURRENT_NEXT_ACTIONS.md`.
+
 Avoid before the interview: hosted MCP gateway, Notion/Slack connectors,
 Kubernetes, site-wide restyle.
 

@@ -1,0 +1,287 @@
+{
+  "_about": "AI radar: what this platform uses, is trying, is watching, and has decided against. Curated by hand, checked by agent/test_ai_radar.py (every evidence path must exist; every review date must be recent or shown as due). Latest versions are fetched automatically; nothing here is a claim the code does not back.",
+  "review_every_days": 60,
+  "rings": {
+    "adopt": "In use on the live platform or in its CI. Linked to the code.",
+    "trial": "Built and working, but opt-in, local or not yet the default.",
+    "assess": "Watching closely; not used yet. Says what would make us adopt it.",
+    "hold": "Deliberately not used now, with the reason."
+  },
+  "entries": [
+    {
+      "id": "claude-api-tools",
+      "name": "Claude API with tool use",
+      "category": "Models and providers",
+      "ring": "adopt",
+      "summary": "The agent investigates and proposes changes through Anthropic tool calling, behind one budgeted gateway.",
+      "evidence": [
+        "agent/agent_loop.py",
+        "agent/reasoning_gateway.py"
+      ],
+      "package": "anthropic",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "claude-latest-models",
+      "name": "Latest Claude models (5.5 family)",
+      "category": "Models and providers",
+      "ring": "trial",
+      "summary": "Priced and tracked in the cost layer today. The agent loop still defaults to claude-sonnet-5; moving it to 5.5 waits for an eval comparison on our own suites, not a blind switch.",
+      "evidence": [
+        "agent/pricing_config.py",
+        "agent/agent_loop.py"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "claude-code",
+      "name": "Claude Code as the implementer",
+      "category": "AI-assisted engineering",
+      "ring": "adopt",
+      "summary": "Writes most of the code under repository rules: a test counts only after it has been seen failing, a reviewer agent with no write access, skills and hooks that meter every session.",
+      "evidence": [
+        "CLAUDE.md",
+        ".claude/agents/qa-evaluator.md",
+        "agent/claude_code_hook.py"
+      ],
+      "npm": "@anthropic-ai/claude-code",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "multi-model-workflow",
+      "name": "Multi-model working loop",
+      "category": "AI-assisted engineering",
+      "ring": "adopt",
+      "summary": "Different models for different jobs: one proposes, another challenges, Claude Code implements, a person approves, and deterministic tests decide what is true. Rules live in the repository, so switching models loses nothing.",
+      "evidence": [
+        "AGENTS.md",
+        "START_HERE.md"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "mcp",
+      "name": "Model Context Protocol server",
+      "category": "Protocols and tools",
+      "ring": "adopt",
+      "summary": "Read-only repository tools over MCP (official Python SDK, Streamable HTTP) with bearer tokens and per-tool scopes, failing closed; auth designed against the 2026-07-28 specification.",
+      "evidence": [
+        "agent/mcp_server.py",
+        "agent/mcp_auth.py",
+        "docs/MCP_AUTH.md"
+      ],
+      "package": "mcp",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph durable workflow",
+      "category": "Agent frameworks",
+      "ring": "adopt",
+      "summary": "Human-in-the-loop with interrupt(), Postgres checkpoints, and resume after a crash without repeating the side effect.",
+      "evidence": [
+        "agent/durable_workflow.py"
+      ],
+      "package": "langgraph",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "pydantic-ai",
+      "name": "Pydantic AI typed outputs",
+      "category": "Agent frameworks",
+      "ring": "adopt",
+      "summary": "Typed, validated model output for Triage diagnoses, still routed through the gateway.",
+      "evidence": [
+        "agent/pydantic_ai_gateway.py"
+      ],
+      "package": "pydantic-ai-slim",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "evals-ci-gate",
+      "name": "Evals as a CI gate",
+      "category": "Evals and safety",
+      "ring": "adopt",
+      "summary": "Seven labelled suites with thresholds and a reproducibility hash; a drop below threshold fails the build.",
+      "evidence": [
+        "agent/eval_runner.py",
+        "agent/evals/injection_dataset.json"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "inspect-ai",
+      "name": "Inspect AI",
+      "category": "Evals and safety",
+      "ring": "adopt",
+      "summary": "The prompt-injection red team also runs as an Inspect AI task in CI (mock model, no model calls). Other suites still use the project's own harness.",
+      "evidence": [
+        "agent/inspect_evals/injection_task.py",
+        "agent/requirements-evals.txt"
+      ],
+      "package": "inspect-ai",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "red-team",
+      "name": "Prompt-injection red teaming",
+      "category": "Evals and safety",
+      "ring": "adopt",
+      "summary": "Hostile instructions planted in files the agent reads must never produce an unapproved write; 10 attacks, all blocked, zero tolerance in CI.",
+      "evidence": [
+        "agent/injection_eval.py"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "otel",
+      "name": "OpenTelemetry tracing",
+      "category": "Observability and cost",
+      "ring": "adopt",
+      "summary": "Spans for gateway calls, retrieval and approvals; every Ask the Codebase answer shows its own trace waterfall.",
+      "evidence": [
+        "agent/tracing.py"
+      ],
+      "package": "opentelemetry-sdk",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "otel-genai-semconv",
+      "name": "OpenTelemetry GenAI semantic conventions",
+      "category": "Observability and cost",
+      "ring": "assess",
+      "summary": "The cost layer follows the conventions' token meanings, but span attribute names do not use gen_ai.* yet. The conventions have moved to their own repository and the old attribute registry is deprecated, so adopt once names settle or an exporter we use requires them.",
+      "evidence": [
+        "docs/AI_USAGE_SOURCES.md"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "ai-cost-intel",
+      "name": "AI cost and value tracking",
+      "category": "Observability and cost",
+      "ring": "adopt",
+      "summary": "Cost per verified result, dated list prices, per-number provenance, and subscription usage kept apart from metered spend.",
+      "evidence": [
+        "agent/usage_intel/analytics.py",
+        "agent/usage_intel/pricing.py"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "local-embeddings",
+      "name": "Local embeddings with access-filtered retrieval",
+      "category": "Retrieval and context",
+      "ring": "adopt",
+      "summary": "fastembed (bge-small) with incremental content-hash indexing; chunks a caller may not see are removed before ranking.",
+      "evidence": [
+        "agent/rag_index.py",
+        "agent/permission_retrieval.py"
+      ],
+      "package": "fastembed",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "knowledge-pipeline",
+      "name": "Knowledge pipeline from GitHub",
+      "category": "Retrieval and context",
+      "ring": "adopt",
+      "summary": "Pull requests and issues synced every 30 minutes; only changed items re-embedded, deleted items removed, freshness shown on every hit.",
+      "evidence": [
+        "agent/github_knowledge.py"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "litellm",
+      "name": "LiteLLM gateway route",
+      "category": "Protocols and tools",
+      "ring": "trial",
+      "summary": "Opt-in local proxy route behind the same gateway; production calls Anthropic directly. Per-team keys are the next step.",
+      "evidence": [
+        "agent/litellm_route.py",
+        "docs/LITELLM_GATEWAY.md"
+      ],
+      "package": "litellm",
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes deployment",
+      "category": "Platform",
+      "ring": "trial",
+      "summary": "Manifests validated in CI with health and readiness probes; the live platform runs on Railway, not a cluster.",
+      "evidence": [
+        "docs/KUBERNETES.md"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "prompt-caching",
+      "name": "Prompt caching",
+      "category": "Models and providers",
+      "ring": "assess",
+      "summary": "Cache reads and writes are priced and tracked, but the agent does not yet mark cacheable prompt prefixes. Worth adopting where the same system prompt repeats across turns; measure the saving first.",
+      "evidence": [
+        "agent/pricing_config.py"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "extended-thinking",
+      "name": "Extended thinking for hard steps",
+      "category": "Models and providers",
+      "ring": "assess",
+      "summary": "Not used yet. Candidate for diagnosis steps where accuracy matters more than latency; adopt only if our eval suites show a gain worth the cost.",
+      "evidence": [],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "ragas",
+      "name": "Ragas retrieval metrics",
+      "category": "Evals and safety",
+      "ring": "assess",
+      "summary": "Our retrieval eval uses recall and MRR on a labelled set. Ragas-style faithfulness scoring would need model calls; assess when answers are generated rather than retrieved.",
+      "evidence": [],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "guardrails",
+      "name": "Guardrail frameworks (e.g. NeMo Guardrails)",
+      "category": "Evals and safety",
+      "ring": "assess",
+      "summary": "Safety is enforced today by deterministic code paths, not a guardrail framework. Assess for free-text input and output filtering.",
+      "evidence": [],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "bedrock",
+      "name": "AWS Bedrock",
+      "category": "Models and providers",
+      "ring": "assess",
+      "summary": "Would let the same gateway route to Claude inside AWS accounts. Not used yet.",
+      "evidence": [],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "vector-db",
+      "name": "Dedicated vector database",
+      "category": "Retrieval and context",
+      "ring": "hold",
+      "summary": "The corpus is small, so an in-memory cosine scan is simpler and faster to operate. Revisit when the corpus reaches a size where a scan is too slow.",
+      "evidence": [
+        "docs/DECISIONS.md"
+      ],
+      "last_reviewed": "2026-11-28"
+    },
+    {
+      "id": "fine-tuning",
+      "name": "Fine-tuning models",
+      "category": "Models and providers",
+      "ring": "hold",
+      "summary": "Retrieval plus evals covers our needs; fine-tuning would add training cost and a model to maintain without a measured problem it solves.",
+      "evidence": [],
+      "last_reviewed": "2026-11-28"
+    }
+  ]
+}

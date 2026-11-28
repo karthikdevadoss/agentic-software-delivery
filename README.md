@@ -151,6 +151,7 @@ tracing and a multi-process test that starts them together.
 | `/eval` | Seven-suite eval scores, run history, reproducibility hash and CI status |
 | `/ai-usage` | AI cost and value: cost per verified result, provenance on every number (public view is labelled demo data) |
 | `/how-i-build` | How the platform is built with an AI coding agent, and what the checks caught |
+| `/ai-radar` | What the platform uses, trials, assesses and holds, with running vs latest versions, checked weekly |
 | `/usage` | Token/cost telemetry and remaining gateway budget |
 | `/dashboard` | Live system capabilities, telemetry and verification snapshot |
 | `/case-study/durable-agent` | Crash-recovery case study (LangGraph Postgres checkpointer) |

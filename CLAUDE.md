@@ -37,6 +37,10 @@ Before modifying anything:
    editing the date; the number is the only signal that the document is
    unverified.
 5a. Before sizing any new task, check docs/RETRO_LOG.md for prior estimation/implementation learnings and docs/BACKLOG.json's `_calibration_process` for the current tolerance band.
+5b. If GitHub has an open issue labelled `ai-radar` (opened weekly by
+   .github/workflows/ai-radar.yml at zero model cost), triage it before new
+   feature work, as described in AGENTS.md section 3. AGENTS.md is the
+   model-agnostic entry point for non-Claude agents and points back here.
 6. Run git status --short.
 7. Run git log -5 --oneline.
 8. Inspect only files relevant to the next task.
