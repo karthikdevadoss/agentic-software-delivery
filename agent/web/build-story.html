@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build story — Karthikeyan Devadoss</title>
+<meta name="description" content="How this AI platform was built: the git history, which AI did what, what it cost, and the rework that made it better. Every figure says where it came from.">
+<link rel="stylesheet" href="/interviewer.css">
+<style>
+  .bs-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 18px 0 6px; }
+  .bs-tile { border: 1px solid #dcdfe3; background: #fff; padding: 12px 14px; }
+  .bs-tile b { display: block; font-size: 1.45rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .bs-tile span { font-size: .78rem; color: #545a62; text-transform: uppercase; letter-spacing: .04em; }
+  .bs-chart svg { width: 100%; height: 170px; display: block; }
+  .bs-chart .bar { fill: #1f4d3d; }
+  .bs-chart .bar:hover { fill: #4a7c59; }
+  .bs-chart .axis { stroke: #dcdfe3; }
+  .bs-chart .lbl { fill: #545a62; font-size: 11px; }
+  .bs-tip { position: fixed; pointer-events: none; background: #14161a; color: #fff; padding: 5px 9px; font-size: .8rem; border-radius: 6px; }
+  .bs-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  .bs-table th, .bs-table td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid #dcdfe3; vertical-align: top; }
+  .bs-table th { font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: #545a62; }
+  .bs-table td.num, .bs-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bs-scroll { overflow-x: auto; }
+  .bs-src { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 999px; border: 1px solid #dcdfe3; color: #545a62; white-space: nowrap; }
+  .bs-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .bs-role { border: 1px solid #dcdfe3; background: #fff; padding: 14px 16px; }
+  .bs-role h3 { margin: 0 0 6px; font-size: 1rem; }
+  .bs-role p { margin: 0; font-size: .92rem; color: #3b4047; }
+  .bs-rework li { margin-bottom: 12px; }
+  .bs-rework b { display: block; }
+  .bs-note { font-size: .88rem; color: #545a62; }
+</style>
+</head>
+<body data-surface="build-story">
+<div class="navwrap"><nav class="top-nav" id="top-nav" aria-label="Main"></nav></div>
+
+<main class="iv-shell">
+  <p class="iv-eyebrow">Build story</p>
+  <h1>How this platform was built</h1>
+  <p class="iv-lede" id="bs-lede">
+    The platform on this site is the result of three months of daily work with
+    several AI systems, under rules that assume they will make mistakes. This page
+    shows the real git history, who did what, what it cost, and the rework that made
+    it better. Every figure says where it came from.
+  </p>
+  <p class="iv-links">
+    <a href="/how-i-build">How I build with AI agents</a>
+    <a href="/ai-radar">AI radar</a>
+    <a href="https://github.com/karthikdevadoss/agentic-software-delivery/commits/master">Full commit history</a>
+  </p>
+
+  <div class="bs-tiles" id="bs-tiles" aria-live="polite"></div>
+
+  <h2 class="iv-sec">Commits per week</h2>
+  <section class="iv-card bs-chart">
+    <div id="bs-chart"></div>
+    <p class="bs-note" id="bs-chart-note"></p>
+  </section>
+
+  <h2 class="iv-sec">Who did what</h2>
+  <div class="bs-roles" id="bs-roles"></div>
+
+  <h2 class="iv-sec">What it cost</h2>
+  <section class="iv-card">
+    <div class="bs-scroll"><table class="bs-table" id="bs-spend"></table></div>
+    <p id="bs-spend-total"></p>
+    <p class="bs-note" id="bs-currency"></p>
+  </section>
+
+  <h2 class="iv-sec">Claude Code usage, measured</h2>
+  <section class="iv-card">
+    <div class="bs-scroll"><table class="bs-table" id="bs-ledger"></table></div>
+    <p class="bs-note" id="bs-ledger-gaps"></p>
+  </section>
+
+  <h2 class="iv-sec">Rework that made it better</h2>
+  <section class="iv-card">
+    <ul class="bs-rework" id="bs-rework"></ul>
+  </section>
+
+  <h2 class="iv-sec">How these numbers are made</h2>
+  <section class="iv-card">
+    <p>
+      Git figures are computed by a script from the repository's own history, never
+      typed by hand. Subscription amounts are entered by the owner and labelled as
+      such. Claude Code tokens come from a hook that records each session into the
+      platform's event ledger. Where something was not recorded, the page says so
+      instead of filling the gap.
+    </p>
+    <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/scripts/build_story_data.py">The script →</a>
+    <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/agent/build_story/source.json">The curated inputs →</a>
+  </section>
+
+  <p class="iv-footer">This site sets no cookies and uses no analytics or third-party trackers.</p>
+</main>
+
+<div class="bs-tip" id="bs-tip" hidden></div>
+<script src="/nav.js"></script>
+<script src="/build-story.js"></script>
+</body>
+</html>

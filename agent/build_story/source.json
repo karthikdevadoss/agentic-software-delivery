@@ -1,0 +1,47 @@
+{
+  "_about": "Curated inputs for /build-story. Git figures are NOT here: scripts/build_story_data.py computes them from git and merges this file into agent/web/build-story.json. Every money figure says where it came from. Owner decision PD-013 (2026-11-28): public page, exact amounts, the owner's own subscription figures.",
+  "as_of": "2026-11-28",
+  "spend": {
+    "currency_note": "Subscriptions are in US dollars as the owner gave them. The one API top-up is in euros as documented; the two are never added together.",
+    "subscriptions": [
+      {"provider": "Anthropic", "product": "Claude subscription (Claude Code)", "usd_per_month_min": 90, "usd_per_month_max": 100, "months": ["2026-09", "2026-10", "2026-11"], "source": "owner-entered"},
+      {"provider": "OpenAI", "product": "ChatGPT subscription", "usd_per_month_min": 90, "usd_per_month_max": 100, "months": ["2026-09", "2026-10", "2026-11"], "source": "owner-entered"},
+      {"provider": "xAI", "product": "Grok subscription", "usd_per_month_min": 90, "usd_per_month_max": 100, "months": ["2026-09", "2026-10", "2026-11"], "source": "owner-entered"}
+    ],
+    "api_topups": [
+      {"provider": "Anthropic", "what": "Pay-as-you-go API credit, used up in under 7 minutes by one long autonomous session", "amount": 40, "currency": "EUR", "month": "2026-09", "source": "documented incident", "evidence": "docs/interview-scenarios/13-agentic-ai-cost-economics-and-observability-failure.md"}
+    ]
+  },
+  "claude_code_ledger": {
+    "source": "measured: Claude Code hook -> event ledger, read through /api/ai-usage (owner view) on 2026-11-28",
+    "recorded_from": "2026-09-18",
+    "recorded_to": "2026-10-03",
+    "sessions": 12,
+    "usage_records": 70,
+    "input_tokens_uncached": 32649,
+    "output_tokens": 14134953,
+    "cache_read_tokens": 5603952742,
+    "cache_write_tokens": 84592388,
+    "api_list_price_usd_priced_records": 776.86,
+    "priced_records": 39,
+    "unpriced_models": ["claude-opus-5", "claude-fable-5-1", "claude-haiku-4-5"],
+    "gaps": "The hook runs on the owner's laptop. Cloud sessions since October (including the one that built this page) are not recorded, and 31 records are on models without a verified price in the pricing table, so they stay unpriced rather than guessed. Totals are a lower bound.",
+    "evidence": "agent/claude_code_hook.py"
+  },
+  "github_merged_prs": {"count": 59, "opened": 82, "as_of": "2026-11-28", "source": "GitHub API (pull requests with merged_at set)"},
+  "roles": [
+    {"who": "Karthikeyan (owner)", "does": "Sets direction and priorities, approves every mission and every production change, and decides what is good enough."},
+    {"who": "Claude Code (Anthropic)", "does": "Implements: writes most of the code, tests and docs under the repository rules, and deploys after checks pass."},
+    {"who": "ChatGPT (OpenAI)", "does": "Challenges and reviews plans and output, as a second opinion from a different model family."},
+    {"who": "Grok (xAI)", "does": "Plans and proposes the next mission; also drove Claude for part of the work."},
+    {"who": "Tests, CI and evals", "does": "Decide what is true. A model's own report is never accepted as evidence."}
+  ],
+  "rework": [
+    {"date": "2026-09", "title": "A €40 API credit gone in under 7 minutes", "what": "A long session re-sent its whole history on every turn while running without pauses. Rebuilt to the second from transcripts; two telemetry defects fixed; a rule on session length added.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/docs/interview-scenarios/13-agentic-ai-cost-economics-and-observability-failure.md"},
+    {"date": "2026-11-26", "title": "Budgets that survive a redeploy", "what": "Spending caps moved from a local file to Postgres with a transaction lock; 20 racing calls cannot overspend a cap of 5, and an unreachable store refuses calls.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/pull/73"},
+    {"date": "2026-11-28", "title": "A reviewer agent caught a data-ownership bug", "what": "An independent reviewer with no write access found that an endpoint accepted a user and organisation sent by the browser. Fixed with tests seen failing first.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/pull/76"},
+    {"date": "2026-11-28", "title": "Live-site tests caught a race", "what": "A slow demo response could overwrite a later Live selection. Loads are now numbered; a test delays the response on purpose to prove it.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/pull/77"},
+    {"date": "2026-11-28", "title": "The Workbench example had silently stopped working", "what": "A page change put a version stamp inside the footer, so the footer example failed safely for every visitor. The self-check had tested a stale copy of the page; it now tests the real one.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/pull/85"},
+    {"date": "2026-11-28", "title": "Changing model only with evidence", "what": "Sonnet 5 and Sonnet 5.5 ran the same safety eval side by side (6/6 each, about 6% cost difference) before the default moved, and only for the paths that eval covers.", "link": "https://github.com/karthikdevadoss/agentic-software-delivery/pull/86"}
+  ]
+}
