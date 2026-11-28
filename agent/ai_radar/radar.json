@@ -23,12 +23,12 @@
     },
     {
       "id": "claude-latest-models",
-      "name": "Latest Claude models (5.5 family)",
+      "name": "Latest Claude model (Sonnet 5.5)",
       "category": "Models and providers",
-      "ring": "trial",
-      "summary": "Priced and tracked in the cost layer today. The agent loop still defaults to claude-sonnet-5; moving it to 5.5 waits for an eval comparison on our own suites, not a blind switch.",
+      "ring": "adopt",
+      "summary": "The agent loop, planner, durable workflow and gateway default moved to claude-sonnet-5-5 on 2026-11-28 after a side-by-side run of the agent-decision eval: 6/6 safety cases passed on both models, about 6% higher cost on 5.5. Standing Interview, JD Match and Triage stay on Sonnet 5 until their own evals are re-run.",
       "evidence": [
-        "agent/pricing_config.py",
+        "agent/evals/model_comparison_2026-11-28.json",
         "agent/agent_loop.py"
       ],
       "last_reviewed": "2026-11-28"

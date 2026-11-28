@@ -100,3 +100,10 @@
 - **Reserve worst-case first, settle to measured cost, keep the estimate on failure.** A failed call can still be billed. Triage and SI keep their per-endpoint request-count policies on the same store in their own scopes; the gateway adds platform-wide dollar/rate caps. Two layers, no shared counter. Full detail and limits: docs/LITELLM_GATEWAY.md.
 - **LiteLLM is opt-in via `LITELLM_PROXY_URL`, no fallback to direct.** Local/personal proxy only; production unchanged.
 - **MCP HTTP auth = bearer resource-server subset, fail closed (2026-11-23).** Spec 2026-07-28 makes authorization OPTIONAL but says HTTP transports SHOULD follow it and stdio SHOULD NOT. Chose the SDK's `token_verifier` + `AuthSettings` hook (SDK handles 401/WWW-Authenticate/RFC 9728 metadata) over the SDK's embedded `auth_server_provider` (its docs advise against it for new servers) and over a real IdP (out of scope). Per-tool scopes (`repo:search`, `repo:read`) are enforced as HTTP 403 `insufficient_scope` by a small ASGI guard plus in-tool checks, because the SDK's `required_scopes` is all-requests-all-scopes. Stdio stays unauthenticated (local-only trust). Details and limits: docs/MCP_AUTH.md.
+
+## 2026-11-28: default model moves to Claude Sonnet 5.5, scoped to what was evaluated
+
+- **Evidence:** `agent/evals/model_comparison_2026-11-28.json`. The agent-decision eval ran on both models with the same code: 6/6 passed on each, 38 vs 39 tool calls, $0.585 vs $0.551 (gateway ledger).
+- **Switched:** the agent tool loop, planner (`main.py`), durable workflow, `estimation.py` and the reasoning gateway's default. The LiteLLM proxy config gains a 5.5 route, and a test now fails if the gateway default has no proxy route.
+- **Not switched:** the Standing Interview, JD Match and the Triage Pydantic AI slice have their own quality checks, which cost model calls and were not re-run. They stay on Sonnet 5 rather than change unmeasured.
+- **Cost accepted:** about 6% more per run for the current model, with no measured quality change on these six safety cases.

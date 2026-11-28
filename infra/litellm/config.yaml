@@ -2,7 +2,14 @@
 # Real provider: Anthropic. The key is read from the proxy container's
 # environment; it is never written in this file.
 model_list:
-  # The alias the platform already uses (reasoning_gateway default model).
+  # The reasoning_gateway default model (Sonnet 5.5 since 2026-11-28).
+  - model_name: claude-sonnet-5-5
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+  # Still used by the Standing Interview, JD Match and Triage until their own
+  # evals are re-run on 5.5.
   - model_name: claude-sonnet-5
     litellm_params:
       model: anthropic/claude-sonnet-5

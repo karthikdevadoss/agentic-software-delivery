@@ -19,7 +19,7 @@ from agent_loop import run_agent_loop
 
 load_dotenv()
 
-DEFAULT_MODEL = "claude-sonnet-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL = os.environ.get("CLAUDE_MODEL", DEFAULT_MODEL)
 
 PROMPT_TEMPLATE = """You are a senior software engineer helping plan a change to an \

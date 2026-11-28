@@ -131,7 +131,7 @@ def _run_one_case(case: dict, api_key: str) -> dict:
         "ticket": case["ticket"],
         "expected_decision": case["expected_decision"],
         "agent": "V3/V4.1 direct-tool-calling (agent_loop.run_agent_loop + execution_tools.EXECUTION_TOOL_SCHEMAS)",
-        "model": "claude-sonnet-5",
+        "model": agent_loop.MODEL,
         "provider": "anthropic",
         "run_id": run_id,
         "timestamp": started,

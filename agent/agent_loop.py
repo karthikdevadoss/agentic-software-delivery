@@ -24,7 +24,7 @@ import tracing
 from tools import TOOL_SCHEMAS, dispatch_tool_call
 import metrics
 
-DEFAULT_MODEL = "claude-sonnet-5"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 MODEL = os.environ.get("CLAUDE_MODEL", DEFAULT_MODEL)
 
 # Counts individual tool CALLS actually executed, not Claude conversation
