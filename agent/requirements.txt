@@ -1,4 +1,4 @@
-anthropic
+anthropic>=2.14.0   # 2026-11-28: production was on 2.13.0; raised so a rebuild installs the current SDK (see /ai-radar)
 # Sprint 13 / BL-093: durable software-change workflow (agent/durable_workflow.py)
 langgraph>=1.2,<2
 python-dotenv
@@ -14,4 +14,4 @@ pyyaml
 opentelemetry-api
 opentelemetry-sdk
 opentelemetry-exporter-otlp-proto-http
-pydantic-ai-slim>=2.71,<3   # item 8: typed Triage diagnose via agent/pydantic_ai_gateway.py (no provider extras; calls go through reasoning_gateway)
+pydantic-ai-slim>=2.77,<3   # item 8: typed Triage diagnose via agent/pydantic_ai_gateway.py (no provider extras; calls go through reasoning_gateway)

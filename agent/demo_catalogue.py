@@ -110,7 +110,11 @@ OPERATIONS = (
         id="footer_text",
         human_name="the footer text",
         synonyms=("footer",),
-        anchor_pattern=r'(<footer class="app-footer">)([^<]*)(</footer>)',
+        # 2026-11-28: the live page has a build-version stamp inside the footer
+        # (<span id="build-info">, filled by JS). The old pattern stopped at the
+        # first '<' and never matched the real file, so every footer request
+        # failed closed. The stamp is kept untouched as part of group 3.
+        anchor_pattern=r'(<footer class="app-footer">)([^<]*?)((?:\s*<span id="build-info" class="build-info"></span>)?</footer>)',
         example='Change the footer text to "Built with care"',
     ),
     # RETIRED 2026-09-14 (not just silently dropped -- recorded here so a

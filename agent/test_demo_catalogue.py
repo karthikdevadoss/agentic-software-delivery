@@ -292,3 +292,32 @@ class AEQ025HonestScopeTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+import re  # noqa: E402
+import pathlib  # noqa: E402
+demo_catalogue = dc
+
+
+class RealTargetFileTests(unittest.TestCase):
+    """2026-11-28 regression: anchors were only self-tested against the baseline
+    copy, while the Workbench mutates the REAL Customer App page, which had
+    drifted (a build-info span inside the footer). Every operation must match
+    the real file exactly once, and applying it must keep the rest intact."""
+
+    REAL = pathlib.Path(__file__).resolve().parent.parent / "app" / "src" / "main" / "resources" / "static" / "index.html"
+
+    def test_every_operation_matches_the_real_page_once(self):
+        content = self.REAL.read_text(encoding="utf-8")
+        for op in demo_catalogue.OPERATIONS:
+            with self.subTest(op=op.id):
+                self.assertEqual(len(re.findall(op.anchor_pattern, content)), 1)
+
+    def test_footer_change_keeps_the_build_stamp_and_is_one_line(self):
+        content = self.REAL.read_text(encoding="utf-8")
+        new = demo_catalogue.apply_operation(content, "footer_text", "Changes ship only after a person approves them")
+        self.assertIn('<footer class="app-footer">Changes ship only after a person approves them', new)
+        self.assertIn('<span id="build-info" class="build-info"></span></footer>', new)
+        self.assertEqual(demo_catalogue.extract_current_value(new, "footer_text"),
+                         "Changes ship only after a person approves them")
+        demo_catalogue.compute_single_line_diff(content, new)
