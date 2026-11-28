@@ -89,6 +89,7 @@ HERMETIC_MODULES = [
     "test_readme_tour",  # README code tour: links resolve, suite count matches eval results (2026-11-28)
     "test_inspect_injection_task",  # injection red team as an Inspect AI task, mock model, matches own runner (2026-11-28)
     "test_ai_radar",  # /ai-radar: every claim backed by a real file; versions computed; weekly report (2026-11-28)
+    "test_build_story",  # /build-story: computed figures, labelled sources, real links (2026-11-28)
     "test_kraken_page",  # unlisted /kraken AI Foundations map: verbatim quotes, wired links, real source files (2026-11-26)
     "test_public_clarity",  # Evals in nav (removals stay out) + Standing Interview AI label (2026-11-26)
     "test_budget_fail_closed",  # BUDGET_DATABASE_URL unreachable -> every budget caller refuses, nothing crashes (2026-11-26)

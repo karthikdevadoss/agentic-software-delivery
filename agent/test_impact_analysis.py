@@ -168,6 +168,8 @@ FRONTEND_PATH_TO_SPECS = {
     "agent/web/ai-usage.html": ["e2e/ai-usage.spec.js", _UI_STANDARDS],
     "agent/web/how-i-build.html": ["e2e/how-i-build.spec.js", _UI_STANDARDS],
     "agent/web/ai-radar.html": ["e2e/ai-radar.spec.js", _UI_STANDARDS],
+    "agent/web/build-story.html": ["e2e/build-story.spec.js", _UI_STANDARDS],
+    "agent/web/build-story.js": ["e2e/build-story.spec.js", _UI_STANDARDS],
     "agent/web/ai-radar.js": ["e2e/ai-radar.spec.js", _UI_STANDARDS],
     "agent/web/ai-usage.js": ["e2e/ai-usage.spec.js", _UI_STANDARDS],
     "agent/web/ai-usage.css": ["e2e/ai-usage.spec.js", _UI_STANDARDS],

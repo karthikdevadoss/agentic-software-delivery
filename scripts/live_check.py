@@ -49,6 +49,7 @@ PAGES = (
     "/ai-usage",
     "/how-i-build",
     "/ai-radar",
+    "/build-story",
     "/recruiters",
     "/healthz",
     "/readyz",

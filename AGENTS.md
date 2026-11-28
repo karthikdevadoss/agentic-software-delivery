@@ -20,6 +20,9 @@ Gemini, Cursor and others). The same rules apply whichever model is working.
      summary or `last_reviewed` date, or decide to upgrade;
    - upgrades and platform changes need the owner's approval; propose them,
      don't do them silently;
+   - refresh the build story figures (`python scripts/build_story_data.py`,
+     needs full git history) and update `agent/build_story/source.json` if
+     the owner gave new figures;
    - commit, push and close the issue with one line per decision.
    The public page `/ai-radar` shows the result. Never mark something as
    `adopt` unless the code really uses it; `agent/test_ai_radar.py` checks

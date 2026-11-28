@@ -1844,6 +1844,11 @@ async def recruiters_page(request: Request):
     return FileResponse(str(WEB_DIR / "recruiters.html"))
 
 
+async def build_story_page(request: Request):
+    """Build story (2026-11-28, owner decision PD-013): git history, roles, cost, rework."""
+    return FileResponse(str(WEB_DIR / "build-story.html"))
+
+
 async def ai_radar_page(request: Request):
     """AI radar (2026-11-28): adopt / trial / assess / hold, with running vs latest versions."""
     return FileResponse(str(WEB_DIR / "ai-radar.html"))
@@ -2845,6 +2850,7 @@ routes = [
     Route("/kraken", kraken_page, methods=["GET"]),
     Route("/how-i-build", how_i_build_page, methods=["GET"]),
     Route("/ai-radar", ai_radar_page, methods=["GET"]),
+    Route("/build-story", build_story_page, methods=["GET"]),
     Route("/api/ai-radar", ai_radar_api, methods=["GET"]),
     Route("/ai-usage", ai_usage_page, methods=["GET"]),
     Route("/applications", applications_page, methods=["GET"]),
