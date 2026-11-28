@@ -126,6 +126,10 @@ jobs:
           cache: pip
           cache-dependency-path: agent/requirements.txt
       - run: pip install -r agent/requirements.txt
+      # Inspect AI (eval-only, never in the production image): the
+      # prompt-injection suite also runs as an Inspect AI task, tested by
+      # agent/test_inspect_injection_task.py. No model is called.
+      - run: pip install -r agent/requirements-evals.txt
       # Both RAG indexes are gitignored, build-derived data (see
       # .gitignore) -- a real bug found via this exact CI run: several
       # tests (the pre-existing test_semantic_search_invocable_through_mcp
