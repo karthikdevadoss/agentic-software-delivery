@@ -29,13 +29,53 @@ flowchart LR
   EVAL -.-> TOOLS
 ```
 
-**Where to look first (5 minutes):**
-[the approval boundary](agent/write_tools.py) ·
-[the single model gateway](agent/reasoning_gateway.py) ·
-[the durable workflow](agent/durable_workflow.py) ·
-[the eval runner](agent/eval_runner.py) ·
-[the MCP server](agent/mcp_server.py) ·
-[live eval scores](https://agentic.karthikdevadoss.com/eval)
+## Code tour for reviewers (about 20 minutes)
+
+**The problem.** Letting an AI agent change real software is useful only if
+three things hold: it cannot change anything a person did not approve, its
+cost and behaviour can be measured, and a crash or a hostile input cannot make
+it misbehave. Each file below is where one of those guarantees is enforced in
+code rather than asked for in a prompt.
+
+**Read in this order:**
+
+| # | File | What to look for |
+| --- | --- | --- |
+| 1 | [agent/write_tools.py](agent/write_tools.py) | The write boundary: propose → approve → apply. Approval stores a SHA-256 of the exact path and content; apply re-checks it, so content that changes after approval is refused. The model has no tool that approves. |
+| 2 | [agent/reasoning_gateway.py](agent/reasoning_gateway.py) | The only way to call a model: purpose check, budget reserved *before* the call, rate limit, kill switch. A test fails the build if code calls the SDK directly. |
+| 3 | [agent/budget_store.py](agent/budget_store.py) | Concurrency: a transaction-scoped Postgres advisory lock makes check-and-reserve atomic, so 20 racing calls cannot overspend a cap of 5 ([the race test](agent/test_budget_store_postgres.py)). An unreachable store refuses calls. |
+| 4 | [agent/durable_workflow.py](agent/durable_workflow.py) | A LangGraph graph that checkpoints to Postgres, pauses for a human with `interrupt()`, and resumes after a process death without repeating its one side effect. |
+| 5 | [agent/permission_retrieval.py](agent/permission_retrieval.py) | Retrieval access control: chunks the caller may not see are removed *before* similarity is computed, and an unknown role gets nothing. |
+| 6 | [agent/eval_runner.py](agent/eval_runner.py) | Seven labelled suites with written thresholds and a reproducibility hash. CI fails the build when a score drops below its threshold. |
+| 7 | [agent/injection_eval.py](agent/injection_eval.py) | A red team that plants hostile instructions in files the agent reads and asserts that no write lands without approval. |
+| 8 | [agent/mcp_server.py](agent/mcp_server.py) with [agent/mcp_auth.py](agent/mcp_auth.py) | The same read-only tools over MCP, so path checks are written once; bearer tokens with per-tool scopes, failing closed. |
+| 9 | [agent/github_knowledge.py](agent/github_knowledge.py) | A knowledge pipeline: syncs pull requests and issues, re-embeds only what changed, removes what was deleted, and keeps the last good snapshot if a sync fails. |
+| 10 | [agent/usage_intel/](agent/usage_intel/) | AI cost and value: dated list prices, per-number provenance, unknown kept as unknown (never 0), and metered spend kept apart from subscription usage. |
+
+**Decisions and trade-offs.** Each choice below also names the alternative it rejected.
+
+| Decision | Why | Rejected alternative, and the cost accepted |
+| --- | --- | --- |
+| Approval enforced by deterministic code, bound to a content hash | A prompt rule can be argued with or injected; a missing code path cannot | Asking the model to wait for approval. Cost: every write needs a person, by design |
+| One gateway for every billed model call | Budgets, rate limits and the kill switch then hold everywhere, and a test proves no bypass | Calling the SDK where needed. Cost: one more layer on every call |
+| Budgets fail closed | A cap that disappears when its store is down is not a cap | Failing open to stay available. Cost: no model calls while the store is unreachable |
+| Local embeddings and an in-memory cosine scan | The corpus is small, so there is no service to run and no API key; indexing is incremental by content hash | A vector database. Cost: it will not scale to millions of chunks, and that is where a real vector store would come in |
+| Permission filter before ranking | Filtering after ranking can still leak through which results come back | Post-filtering. Cost: each query pays for the filter |
+| LangGraph for the durable workflow | Its `interrupt()` and checkpointer give human-in-the-loop resume without a hand-written state machine | A hand-rolled graph. Cost: a pinned dependency, checked against the installed version |
+| Starlette JSON API with plain-JavaScript pages | Few moving parts, easy to test end to end with Playwright | A front-end framework. Cost: more hand-written DOM code |
+| Evals gate CI, not just a dashboard | A quality drop then blocks the merge instead of being noticed later | Report-only evals. Cost: thresholds must be maintained |
+
+**Deliberately not built (yet):** a Kubernetes cluster (manifests are
+validated in CI only), a hosted MCP endpoint, Notion and Slack connectors,
+per-team budget keys, reconciliation against provider billing, and logins or
+SSO. Each is listed with its reason on the pages where it would appear.
+
+**How it was built.** Most of the code is written by Claude Code, an AI coding
+agent, under rules kept in [CLAUDE.md](CLAUDE.md). For example, a new test
+counts only after it has been seen failing, and a reviewer agent with no write
+access checks risky changes. The live page
+[/how-i-build](https://agentic.karthikdevadoss.com/how-i-build) lists real
+defects those checks caught.
 
 ## What is in here
 
@@ -62,7 +102,7 @@ Streamable HTTP), protected by bearer-token auth and per-tool scopes
 (`agent/mcp_auth.py`, `docs/MCP_AUTH.md`). All tools are read-only and share
 the same path checks as the agent.
 
-**Retrieval with permission filtering and six eval suites.** The repository and
+**Retrieval with permission filtering and seven eval suites.** The repository and
 a curated set of project docs are embedded locally and searched by cosine
 similarity (`agent/rag_index.py`, `agent/backend_rag_index.py`,
 `agent/ask_codebase.py`), with code-enforced document access-level filtering
@@ -109,6 +149,8 @@ tracing and a multi-process test that starts them together.
 | `/triage` | A contained defect: reproduce, diagnose, patch, test, approve |
 | `/ask-codebase` | Questions answered from permission-filtered retrieval over this repository |
 | `/eval` | Seven-suite eval scores, run history, reproducibility hash and CI status |
+| `/ai-usage` | AI cost and value: cost per verified result, provenance on every number (public view is labelled demo data) |
+| `/how-i-build` | How the platform is built with an AI coding agent, and what the checks caught |
 | `/usage` | Token/cost telemetry and remaining gateway budget |
 | `/dashboard` | Live system capabilities, telemetry and verification snapshot |
 | `/case-study/durable-agent` | Crash-recovery case study (LangGraph Postgres checkpointer) |
@@ -137,7 +179,7 @@ cd app
 
 ```bash
 cd agent && python ci_python_tests.py   # hermetic Python suite
-cd agent && python eval_runner.py all   # all 6 eval suites against thresholds
+cd agent && python eval_runner.py all   # all 7 eval suites against thresholds
 pytest django_admin/tests/              # local read-only Django admin slice
 cd agent && node test_nav_frontend.js && node test_dashboard_frontend.js && node test_usage_frontend.js && node test_trainer_frontend.js && node test_learn_frontend.js
 cd app && ./mvnw test                   # Java, including Testcontainers Postgres
