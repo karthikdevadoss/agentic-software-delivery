@@ -104,6 +104,20 @@ Live: https://agentic.karthikdevadoss.com (Kraken page: `/kraken`).
      - (c) Moving the agent's default model from claude-sonnet-5 to 5.5 after an eval comparison (costs model calls; needs approval).
      - (d) The proposed "Build story" page: awaiting three decisions recorded in the private repo `current/CURRENT_NEXT_ACTIONS.md`.
 
+11. **Night of 28 Nov (owner-approved, PD-013 in the private repo).**
+   - New owner token set in Railway (never printed or committed); owner-only features work live.
+   - Workbench footer example fixed (#85).
+   - anthropic and pydantic-ai-slim upgraded and live (#85).
+   - Default model moved to claude-sonnet-5-5 for the evaluated paths, with a side-by-side eval: 6/6 on both models, $0.551 vs $0.585 (#86).
+   - Public `/build-story` (#87); GitHub profile links it.
+   - Model spend tonight: about $1.14 (the eval runs). The Workbench path itself costs $0.
+   - **Blocked, needs the owner:**
+     - (a) The Workbench deploy step fails for everyone: `RAILWAY_TOKEN` on agentic-platform-backend is rejected as unauthorized.
+       - Fix: Railway → project → Settings → Tokens → create a project token, then set it as `RAILWAY_TOKEN` on agentic-platform-backend.
+       - Then re-run the replacement run as owner: 'Change the footer text to "Changes ship only after a person approves them"'. The last attempt, trainer-46646a23, applied and committed in its workspace, then failed at deploy; nothing reached production.
+     - (b) "Reset demo" restores `agent/demo_baseline/index.html` (15 Sep), which predates the 29 Sep Customer App page. Pressing reset would undo those changes. Decide whether the baseline should be refreshed from the current page.
+     - (c) GitHub settings: the repo About box, pinning the repo, and verifying the commit email.
+
 Avoid before the interview: hosted MCP gateway, Notion/Slack connectors,
 Kubernetes, site-wide restyle.
 
