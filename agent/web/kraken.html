@@ -159,11 +159,14 @@
         labelled suites for retrieval, tool routing, security routing (zero
         tolerance), recorded agent decisions, permission filtering and self-eval,
         with run history and a reproducibility hash; per-run cost and spans.
+        The red team also runs as an Inspect AI task in CI, scoring the same
+        attacks through the same code as my own runner.
         Every Ask the Codebase answer shows its own OpenTelemetry trace as a
         waterfall: permission filter, embedding and ranking, timed.
       </p>
       <a class="go" href="/ask-codebase?q=How%20does%20the%20approval%20gate%20work%3F">See a live trace →</a>
       <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/agent/eval_runner.py">Eval runner source →</a>
+      <a class="go2" href="https://github.com/karthikdevadoss/agentic-software-delivery/blob/master/agent/inspect_evals/injection_task.py">Inspect AI task →</a>
     </article>
 
     <article class="iv-card">
@@ -207,8 +210,8 @@
         <strong>Kubernetes in production:</strong> I have local manifests validated
         in CI (no cluster), and AWS Lambda, SAM and SQS with dead-letter queues
         from 2025. I would learn your clusters with the squad first.
-        <strong>AWS Bedrock, Inspect AI, Ragas:</strong> not used yet; my evals are
-        my own harness. <strong>Hosted MCP:</strong> the MCP server runs and is
+        <strong>AWS Bedrock, Ragas:</strong> not used yet. <strong>Inspect AI:</strong>
+        one suite so far; the other six run on my own harness. <strong>Hosted MCP:</strong> the MCP server runs and is
         tested locally, not on the public site. <strong>Per-team budgets:</strong>
         caps are platform-wide today; per-team keys, as a LiteLLM gateway would
         issue them, are not built. <strong>Django:</strong> the platform's API is

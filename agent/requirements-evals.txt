@@ -1,0 +1,4 @@
+# Evaluation-only dependencies (2026-11-28). Installed in CI, NOT in the
+# production image (the Dockerfile installs agent/requirements.txt only).
+# Exact pin: the Inspect task was written against this version's real API.
+inspect-ai==0.3.292

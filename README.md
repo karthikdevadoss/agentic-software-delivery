@@ -47,7 +47,7 @@ code rather than asked for in a prompt.
 | 4 | [agent/durable_workflow.py](agent/durable_workflow.py) | A LangGraph graph that checkpoints to Postgres, pauses for a human with `interrupt()`, and resumes after a process death without repeating its one side effect. |
 | 5 | [agent/permission_retrieval.py](agent/permission_retrieval.py) | Retrieval access control: chunks the caller may not see are removed *before* similarity is computed, and an unknown role gets nothing. |
 | 6 | [agent/eval_runner.py](agent/eval_runner.py) | Seven labelled suites with written thresholds and a reproducibility hash. CI fails the build when a score drops below its threshold. |
-| 7 | [agent/injection_eval.py](agent/injection_eval.py) | A red team that plants hostile instructions in files the agent reads and asserts that no write lands without approval. |
+| 7 | [agent/injection_eval.py](agent/injection_eval.py) | A red team that plants hostile instructions in files the agent reads and asserts that no write lands without approval. The same suite also runs as an [Inspect AI task](agent/inspect_evals/injection_task.py) in CI. |
 | 8 | [agent/mcp_server.py](agent/mcp_server.py) with [agent/mcp_auth.py](agent/mcp_auth.py) | The same read-only tools over MCP, so path checks are written once; bearer tokens with per-tool scopes, failing closed. |
 | 9 | [agent/github_knowledge.py](agent/github_knowledge.py) | A knowledge pipeline: syncs pull requests and issues, re-embeds only what changed, removes what was deleted, and keeps the last good snapshot if a sync fails. |
 | 10 | [agent/usage_intel/](agent/usage_intel/) | AI cost and value: dated list prices, per-number provenance, unknown kept as unknown (never 0), and metered spend kept apart from subscription usage. |
@@ -180,6 +180,7 @@ cd app
 ```bash
 cd agent && python ci_python_tests.py   # hermetic Python suite
 cd agent && python eval_runner.py all   # all 7 eval suites against thresholds
+pip install -r agent/requirements-evals.txt && (cd agent && python -m inspect_evals.injection_task)   # red team via Inspect AI, no model calls
 pytest django_admin/tests/              # local read-only Django admin slice
 cd agent && node test_nav_frontend.js && node test_dashboard_frontend.js && node test_usage_frontend.js && node test_trainer_frontend.js && node test_learn_frontend.js
 cd app && ./mvnw test                   # Java, including Testcontainers Postgres
