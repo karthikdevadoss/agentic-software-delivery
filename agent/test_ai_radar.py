@@ -18,7 +18,7 @@ JS = (REPO / "agent" / "web" / "ai-radar.js").read_text(encoding="utf-8")
 
 
 def fake_fetch(url):
-    if "pypi.org" in url:
+    if url.startswith("https://pypi.org/pypi/"):
         return {"info": {"version": "999.0.0"}}
     return {"version": "9.9.9"}
 
