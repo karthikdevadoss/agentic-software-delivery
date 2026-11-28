@@ -180,7 +180,7 @@ def _converse_impl(
     tools=None,
     api_key: str | None = None,
     create_fn=None,
-    model: str = "claude-sonnet-5",
+    model: str = "claude-sonnet-5-5",
     run_id: str | None = None,
     enforce_budget: bool | None = None,
 ) -> dict:
@@ -225,7 +225,7 @@ def _call_impl(
     api_key: str | None = None,
     create_fn=None,
     effort: str | None = None,
-    model: str = "claude-sonnet-5",
+    model: str = "claude-sonnet-5-5",
     run_id: str | None = None,
     enforce_budget: bool | None = None,
 ) -> dict:
@@ -309,7 +309,7 @@ def _call_impl(
 
 
 def call(purpose, system_prompt, user_message, max_tokens, api_key=None,
-         create_fn=None, effort=None, model="claude-sonnet-5") -> dict:
+         create_fn=None, effort=None, model="claude-sonnet-5-5") -> dict:
     """Traced wrapper: every call through the gateway -- including denials --
     is one `gateway.model_call` span. Contract/doc: see _call_impl."""
     with tracing.span(
@@ -380,7 +380,7 @@ def _traced(entry, fn, *, purpose, model, max_tokens, effort=None, run_id=None):
 
 
 def call(purpose, system_prompt, user_message, max_tokens, api_key=None,
-         create_fn=None, effort=None, model="claude-sonnet-5", run_id=None,
+         create_fn=None, effort=None, model="claude-sonnet-5-5", run_id=None,
          enforce_budget=None) -> dict:
     """Traced wrapper: every call through the gateway -- including denials --
     is one `gateway.model_call` span. Contract/doc: see _call_impl."""
@@ -393,7 +393,7 @@ def call(purpose, system_prompt, user_message, max_tokens, api_key=None,
 
 
 def converse(purpose, system_prompt, messages, max_tokens, tools=None, api_key=None,
-             create_fn=None, model="claude-sonnet-5", run_id=None,
+             create_fn=None, model="claude-sonnet-5-5", run_id=None,
              enforce_budget=None) -> dict:
     """Traced wrapper for the multi-turn / tool-calling entry point: same
     `gateway.model_call` span (entry="converse") with model, tokens, cost and

@@ -236,7 +236,7 @@ def investigate(state: WorkflowState, create_fn=None) -> dict:
                                "requirement asks for. You are advisory only; nothing you say "
                                "is executed."),
                 user_message=req, max_tokens=200, create_fn=create_fn,
-                model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5"))
+                model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5"))
             summary["model_called"] = bool(r.get("model_called"))
             summary["advisory"] = (r.get("text") or "")[:600] if r.get("model_called") else None
             summary["usage"] = r.get("usage")

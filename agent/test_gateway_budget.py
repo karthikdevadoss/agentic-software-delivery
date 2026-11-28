@@ -252,7 +252,7 @@ class LiteLLMRoutingTestCase(_Base):
         # overridden; LiteLLM accepts Bearer and x-api-key alike.
         self.assertIn("sk-proxy-test", seen["auth"])
         self.assertNotIn("sk-ant", seen["auth"])         # the proxy key, never the Anthropic key
-        self.assertEqual(seen["body"]["model"], "claude-sonnet-5")
+        self.assertEqual(seen["body"]["model"], "claude-sonnet-5-5")  # gateway default since 2026-11-28
 
     def test_enabled_without_a_proxy_key_refuses_and_does_not_fall_back_direct(self):
         env = {"LITELLM_PROXY_URL": self.url, "ANTHROPIC_API_KEY": "sk-ant-real-looking"}
@@ -298,6 +298,11 @@ class LiteLLMConfigFilesTestCase(unittest.TestCase):
         models = {m["model_name"]: m["litellm_params"] for m in self._cfg()["model_list"]}
         self.assertEqual(models["claude-sonnet-5"]["model"], "anthropic/claude-sonnet-5")
         self.assertEqual(models["claude-sonnet-5"]["api_key"], "os.environ/ANTHROPIC_API_KEY")
+        # the gateway default must be routable through the proxy too (2026-11-28)
+        import reasoning_gateway, inspect as _inspect
+        default = _inspect.signature(reasoning_gateway.call).parameters["model"].default
+        self.assertIn(default, models, f"gateway default {default} has no LiteLLM route")
+        self.assertEqual(models[default]["model"], f"anthropic/{default}")
 
     def test_the_second_provider_is_a_stub_with_no_real_key(self):
         stub = {m["model_name"]: m["litellm_params"] for m in self._cfg()["model_list"]}["stub-echo"]

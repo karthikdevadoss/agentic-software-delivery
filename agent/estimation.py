@@ -22,7 +22,7 @@ RUN_HISTORY_PATH = REPO_ROOT / "agent" / "web_run_history.jsonl"
 
 ESTIMATE_METHOD_VERSION = "estimate-v1-historical-by-complexity"
 MIN_HISTORICAL_SAMPLES = 3
-DEFAULT_PROVIDER_MODEL = ("anthropic", "claude-sonnet-5")
+DEFAULT_PROVIDER_MODEL = ("anthropic", "claude-sonnet-5-5")
 
 # Conservative fallback total-token (input+output) ranges, used only when
 # fewer than MIN_HISTORICAL_SAMPLES comparable real runs exist yet.
