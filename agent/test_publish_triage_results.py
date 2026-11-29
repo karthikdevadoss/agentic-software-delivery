@@ -135,3 +135,25 @@ class TriageEvidenceFreshTestCase(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnvironmentProbeTestCase(unittest.TestCase):
+    """2026-11-29: a cloud sandbox sets JAVA_TOOL_OPTIONS, so `java -version`
+    prints a "Picked up ..." banner (with proxy settings) first, and that line was
+    published as the Java version. A docker binary with no daemon was also
+    reported as Docker available."""
+
+    def test_java_version_skips_the_tool_options_banner(self):
+        from unittest import mock
+        import publish_triage_results as ptr
+        err = 'Picked up JAVA_TOOL_OPTIONS: -Dhttps.proxyHost=127.0.0.1\nopenjdk version "21.0.13.1" 2026-11-17\n'
+        with mock.patch.object(ptr.shutil, "which", return_value="/usr/bin/java"), \
+             mock.patch.object(ptr.subprocess, "run", return_value=mock.Mock(stderr=err)):
+            self.assertEqual(ptr._java_version(), 'openjdk version "21.0.13.1" 2026-11-17')
+
+    def test_docker_binary_without_a_daemon_is_not_available(self):
+        from unittest import mock
+        import publish_triage_results as ptr
+        with mock.patch.object(ptr.shutil, "which", return_value="/usr/bin/docker"), \
+             mock.patch.object(ptr.subprocess, "run", return_value=mock.Mock(returncode=1)):
+            self.assertFalse(ptr._docker_available())
