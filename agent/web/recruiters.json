@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T12:21:49Z",
-  "commit_sha": "83d200661f7f848a00134002dcb69c531c7b7ef3",
-  "branch": "feat/interview-round-2",
+  "generated_at": "2026-11-29T07:26:30Z",
+  "commit_sha": "07e401da1b17afe39f460b4cded2fd6886fd02bd",
+  "branch": "feat/team-budgets",
   "working_tree_dirty": false,
   "postings_accessed": "2026-10-06",
   "postings_note": "Thirteen English-language AI engineering job postings that were listed as open on the access date, in this order: remote first, then Berlin hybrid, Berlin on-site and other German cities. Architect-titled roles based in Germany in the same search all required German; the one architect-titled role here is EU-remote.",
@@ -156,8 +156,8 @@
       }
     },
     "triage": {
-      "generated_at": "2026-10-06T10:04:29Z",
-      "commit_sha": "80c3a94ac25bb182996f7840cbd146e2e71da710",
+      "generated_at": "2026-11-29T07:26:28Z",
+      "commit_sha": "0f2e256b171d8a7c9db7e6962960713c82b355f4",
       "scenarios": 4,
       "java_tests": 20,
       "java_passed": 18,
@@ -861,7 +861,7 @@
     "agent/recruiters_source.yaml": "6e93e2be9b5840bff606e6fc119a13b6dfbd28c73d46797302a9e449becc7359",
     "agent/web/case-study-durable-agent.html": "e6eaf381b8b8936d5f90f6fb2f75d774ea842eb5a226fc609495f320db52c6d7",
     "agent/web/eval-results.json": "f0ac99dbd476f40efcc94279c76a3c7fa13cfa1eab28e372e4a5cd9ce989944f",
-    "agent/web/triage-evidence.json": "73a4d9acefb2a5cd7f27f7ca9a39b10a30fca17b2d9dd0ba49a80d54b217c5dd",
+    "agent/web/triage-evidence.json": "d6d7192e525e621205b8d62ef04ea70bfef2f56af6e73d0a62bdd81a9dd74853",
     "agent/web/ask-codebase-examples.json": "331fed542b645f70c4a24c6cc006cbfe238761889affb68c23ad7d8622c12d33"
   }
 }
