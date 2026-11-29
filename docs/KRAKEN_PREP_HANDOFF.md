@@ -126,6 +126,24 @@ Live: https://agentic.karthikdevadoss.com (Kraken page: `/kraken`).
    - Item 11 (a) and (b) are resolved. (c) GitHub settings is still owner-only.
    - **To do before Kraken round 2:** run the Standing Interview acceptance check once, with a hard spending cap of USD 1.50 set in the gateway budget. The owner approved this on 29 Nov and chose to run it shortly before round 2, so the result is fresh. If it fails, fix simple wrong answers; otherwise switch the page to owner-only and say why. The CV names the Standing Interview, which is why it stays public.
 
+13. **29 Nov, afternoon: Standing Interview corpus redeployed with corrected employment dates.**
+   - Why: two book passages in the corpus still ended BCBSA in Jun 2021; the CV says Jun 2019 – Mar 2022. Answers
+     were already correct (the career map takes priority), but those passages could be retrieved.
+   - Change: only the corpus (3 of 361 chunks differ). Code deployed is master `2e654ec`; since the last deploy only
+     docs and tests changed. Deploy marker `deploy-20261129T134012Z-2e654ec-nogate`.
+   - Model quality gate skipped (`SKIP_MODEL_GATE=1`, owner approval). Reason: the full replay costs more model
+     calls and the owner planned one capped run before round 2 (item 12). Targeted checks instead:
+     - the same three date questions before and after: NRG Mar 2022 – present, BCBSA Jun 2019 – Mar 2022,
+       Marsh Dec 2016 – Jun 2019, every time;
+     - an internal-name probe was deflected;
+     - privacy probes unchanged (`/learn`, `/jd-match`, `/applications`, `/control-plane` 404; key admin 403;
+       gateway call without a key 401); 13 public pages 200; featured run `trainer-77253c05`; `live_check` PASS.
+   - Cost: USD 0.139 for 7 answers, measured by the gateway's standing-interview team budget.
+   - Rollback: the previous corpus (marker `deploy-20261129T073311Z-e307188-nogate`) is kept outside the repo;
+     copy it to `agent/.si_corpus/` and run the deploy script, or redeploy the previous deployment in Railway.
+   - Limits: the submitted CV file is not in either repository; dates were checked against the owner's confirmed
+     career record and the CV rules there. The full acceptance replay is still pending (item 12).
+
 Avoid before the interview: hosted MCP gateway, Notion/Slack connectors,
 Kubernetes, site-wide restyle.
 
