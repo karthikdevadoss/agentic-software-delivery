@@ -194,7 +194,16 @@
     padding: var(--sp-6); margin-bottom: 0;
   }
   .account-hero .account-name { margin: 0; font-size: 1.5rem; color: var(--brand-dark); }
-  .account-hero .account-meta { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0 0.4em; word-break: break-word; }
+  /* REAL BUG FOUND (2026-09-15 flagship-completion session): word-break:
+     break-word (a legacy alias of overflow-wrap: anywhere) shrinks a flex
+     item's computed minimum content size, so the layout engine breaks the
+     email mid-word (e.g. "energydemo.lo" / "cal") to keep it on the
+     current flex line even when there is room to wrap the whole span to
+     its own line below. overflow-wrap: break-word does NOT affect that
+     minimum-size calculation, so flex-wrap: wrap moves the whole email to
+     a new line first and only breaks inside it as a genuine last resort
+     (e.g. a very long email on a narrow phone screen). */
+  .account-hero .account-meta { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0 0.4em; overflow-wrap: break-word; }
   .account-hero .account-meta span + span:before { content: " \00b7 "; color: var(--border-strong); }
 
   /* ---- Plan (dominant surface) ---- */
@@ -207,10 +216,22 @@
   .plan-empty { text-align: left; }
   .plan-empty p { color: var(--muted); margin: 0 0 var(--sp-4); font-size: 0.9rem; }
 
-  .field-row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 0.4rem 0; font-size: 0.9rem; border-bottom: 1px dashed var(--border); min-width: 0; }
+  /* REAL BUG FOUND (2026-09-15 flagship-completion session, live browser
+     verification): this is the actual element that was splitting a long
+     Account email into "energydemo.lo" / "cal" -- not account-meta, which
+     already had enough room. field-row kept label+value pinned to one
+     line (no flex-wrap), so a long unbroken value like an email had to
+     either shrink (min-width:0 lets it) or overflow; word-break:
+     break-word + overflow-wrap: anywhere let it shrink arbitrarily small
+     and break mid-word to stay beside the label instead of moving to its
+     own full-width line, where a value like this one comfortably fits.
+     flex-wrap: wrap lets the value drop to its own line first; dropping
+     overflow-wrap to break-word (never "anywhere"/word-break) means it
+     only breaks mid-word as a genuine last resort, not a first choice. */
+  .field-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 var(--sp-3); padding: 0.4rem 0; font-size: 0.9rem; border-bottom: 1px dashed var(--border); min-width: 0; }
   .field-row:last-child { border-bottom: none; }
   .field-label { color: var(--muted); }
-  .field-value { font-weight: 600; text-align: right; word-break: break-word; overflow-wrap: anywhere; min-width: 0; flex-shrink: 1; }
+  .field-value { font-weight: 600; text-align: right; overflow-wrap: break-word; min-width: 0; flex-shrink: 1; flex-basis: max-content; }
 
   label { display: block; font-size: 0.78rem; font-weight: 600; margin: var(--sp-3) 0 0.25rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.02em; }
   label:first-of-type { margin-top: 0; }
@@ -235,6 +256,7 @@
   .activity-note { font-size: 0.75rem; color: var(--muted); margin-top: var(--sp-3); }
 
   footer.app-footer { margin-top: var(--sp-8); text-align: center; font-size: 0.78rem; color: var(--muted); }
+  .build-info { display: inline-block; margin-left: 0.5em; opacity: 0.7; }
 
   /* ---- Admin console ---- */
   .admin-search-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: flex-end; margin-bottom: var(--sp-4); }
@@ -255,9 +277,29 @@
     .field-value { text-align: left; }
     .plan-stats { gap: var(--sp-6); }
   }
+  /* Sprint 14: this app is deployed separately from the portfolio platform,
+     so it deliberately does NOT carry the platform's canonical navigation --
+     it is a demo target application, not a portfolio page. What it did lack
+     was any way back: a recruiter who opened it from the portfolio was
+     stranded with no return path. One persistent link fixes that. */
+  .portfolio-return {
+    background: var(--ink); padding: 0.55rem var(--sp-4); text-align: left;
+  }
+  .portfolio-return a {
+    color: #fff; font-size: 0.85rem; font-weight: 600; text-decoration: none;
+    font-family: inherit;
+  }
+  .portfolio-return a:hover { text-decoration: underline; }
+  .portfolio-return a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 </style>
 </head>
 <body>
+
+<!-- Persistent return path to the portfolio home page. Sits outside both the
+     login view and the app view so it is present on every screen. -->
+<div class="portfolio-return">
+  <a href="https://agentic-platform-backend-production.up.railway.app/" id="back-to-portfolio">&larr; Back to Portfolio</a>
+</div>
 
 <!-- ================= LOGIN VIEW ================= -->
 <div id="login-view">
@@ -298,7 +340,7 @@
     <span class="brand-mark small" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
     </span>
-    Energy Customer Platform <span class="admin-tag">Admin</span>
+    <span id="admin-heading-text"></span> <span class="admin-tag">Admin</span>
   </div>
   <nav class="topbar-actions">
     <span class="identity-chip">Signed in as <strong id="admin-header-username">&mdash;</strong><span class="role-tag">Admin</span></span>
@@ -309,6 +351,8 @@
         <a href="https://agentic-platform-backend-production.up.railway.app/triage" target="_blank" rel="noopener">Triage</a>
         <a href="https://agentic-platform-backend-production.up.railway.app/dashboard" target="_blank" rel="noopener">Dashboard</a>
         <a href="https://agentic-platform-backend-production.up.railway.app/usage" target="_blank" rel="noopener">Usage</a>
+        <a href="https://agentic-platform-backend-production.up.railway.app/learn" target="_blank" rel="noopener">Learn</a>
+        <a href="https://agentic-platform-backend-production.up.railway.app/showcase/senior-java-ai-transformation" target="_blank" rel="noopener">Role Showcase</a>
       </div>
     </details>
     <button class="subtle" id="admin-logout-btn">Log out</button>
@@ -386,7 +430,7 @@
     <span class="brand-mark small" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
     </span>
-    Energy Customer Platform
+    <span id="user-heading-text"></span>
   </div>
   <nav class="topbar-actions">
     <span class="identity-chip">Signed in as <strong id="user-username">&mdash;</strong><span class="role-tag">User</span></span>
@@ -397,6 +441,8 @@
         <a href="https://agentic-platform-backend-production.up.railway.app/triage" target="_blank" rel="noopener">Triage</a>
         <a href="https://agentic-platform-backend-production.up.railway.app/dashboard" target="_blank" rel="noopener">Dashboard</a>
         <a href="https://agentic-platform-backend-production.up.railway.app/usage" target="_blank" rel="noopener">Usage</a>
+        <a href="https://agentic-platform-backend-production.up.railway.app/learn" target="_blank" rel="noopener">Learn</a>
+        <a href="https://agentic-platform-backend-production.up.railway.app/showcase/senior-java-ai-transformation" target="_blank" rel="noopener">Role Showcase</a>
       </div>
     </details>
     <button class="subtle" id="logout-btn">Log out</button>
@@ -459,13 +505,33 @@
 
 </div>
 
-<footer class="app-footer">Powered by Agentic Delivery</footer>
+<footer class="app-footer">Powered by Agentic Delivery <span id="build-info" class="build-info"></span></footer>
 
 </div>
 
 <script>
 (function () {
   'use strict';
+
+  // AEQ-025 (2026-09-20): single source of truth for the app's display
+  // name -- previously hardcoded independently in 3 places (login view,
+  // USER dashboard, ADMIN dashboard), which meant a future rename needed
+  // 3 separate edits kept in sync by hand. The HTML keeps a static
+  // fallback string in #app-heading/<title> for the case JS hasn't run
+  // yet; this always overwrites it immediately on load, so this constant
+  // is the one place a real rename would need to happen.
+  var APP_NAME = 'Energy Customer Platform';
+
+  function applyAppName() {
+    document.title = APP_NAME;
+    var heading = document.getElementById('app-heading');
+    if (heading) heading.textContent = APP_NAME;
+    var adminHeading = document.getElementById('admin-heading-text');
+    if (adminHeading) adminHeading.textContent = APP_NAME;
+    var userHeading = document.getElementById('user-heading-text');
+    if (userHeading) userHeading.textContent = APP_NAME;
+  }
+  applyAppName();
 
   var STORAGE = {
     token: 'demo_access_token',
@@ -1107,9 +1173,50 @@
     }
   }
 
+  // ---------- Build info (footer version stamp) ----------
+  // Lets a viewer visually confirm they're looking at the currently
+  // deployed build rather than a stale cached/CDN page, without needing
+  // to check Railway or git manually -- pulled from the already-public
+  // GET /actuator/info (git commit + build time), sourced from the real
+  // git-commit-id-maven-plugin/spring-boot-maven-plugin build-info output,
+  // never hand-typed, so it can't silently drift from the real deploy.
+  async function loadBuildInfo() {
+    var el = document.getElementById('build-info');
+    if (!el) return;
+    try {
+      var response = await fetch('/actuator/info');
+      if (!response.ok) throw new Error('actuator/info returned ' + response.status);
+      var info = await response.json();
+      // info.deploy.* (set as real Railway variables at deploy time, see
+      // scripts/deploy_customer_app.sh) is the reliable source for this
+      // app's actual deploy path (`railway up`, which uploads the local
+      // directory without .git -- confirmed via Railway's own build log).
+      // info.git.* (from git-commit-id-maven-plugin) is kept as a
+      // fallback for local dev or a future GitHub-connected auto-deploy,
+      // where a real .git directory genuinely is present at build time.
+      var commit = (info.deploy && info.deploy.commit) || (info.git && info.git.commit && info.git.commit.id);
+      var buildTime = (info.deploy && info.deploy.time) || (info.build && info.build.time);
+      if (!commit && !buildTime) {
+        el.textContent = '';
+        return;
+      }
+      var parts = [];
+      if (commit) parts.push('build ' + commit);
+      if (buildTime) parts.push(new Date(buildTime).toLocaleString());
+      el.textContent = '· ' + parts.join(' — ');
+      el.title = 'Deployed commit and build time, from /actuator/info';
+    } catch (err) {
+      // Never block/break the page over a missing version stamp -- just
+      // leave the footer without it, rather than showing an error state
+      // for a purely informational element.
+      el.textContent = '';
+    }
+  }
+
   // ---------- Init ----------
 
   loadPersonas();
+  loadBuildInfo();
   route();
 })();
 </script>
