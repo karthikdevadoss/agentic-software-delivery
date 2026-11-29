@@ -340,6 +340,15 @@ buggy code.
 - Never guess what an earlier session did. Verify filesystem and Git.
 - Workflow:
   implement → inspect diff → compile/test/run → verify → update state → commit.
+- **Documentation is part of done (2026-11-29).** A change that adds, removes or
+  materially changes a capability (a page, an API family, a package, a limit or
+  what is live) is not complete until `docs/context/PROJECT_CONTEXT_INDEX.md`
+  says so: what it is, why, vocabulary, code, tests, live state, limits. That
+  file is how ChatGPT and other partners learn the platform without the Owner
+  relaying it. `scripts/platform_map_check.py` (run in CI through
+  `agent/test_platform_map_check.py`) fails when a route family or package is
+  missing from it or a path it names is gone; it cannot judge the prose, so
+  keep the row honest too.
 - Keep PROJECT_STATE.json synchronized after meaningful verified work.
 - Update PROJECT_STATUS.md for meaningful project progress.
 - Record important architecture decisions and WHY in DECISIONS.md.

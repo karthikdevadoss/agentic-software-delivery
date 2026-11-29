@@ -4,6 +4,10 @@ last_updated: 2026-09-16
 
 # Current Engineering Context (pointer)
 
+> **HISTORICAL (September 2026).** Superseded for current state by
+> `docs/context/PROJECT_CONTEXT_INDEX.md` (platform map) and `START_HERE.md`.
+> Kept for provenance; do not treat anything below as current.
+
 **This file is a pointer, not a snapshot** — always prefer
 `docs/PROJECT_STATE.json` and `docs/PROJECT_STATUS.md` themselves over
 anything restated here, since those update far more often than this
