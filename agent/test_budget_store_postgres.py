@@ -88,6 +88,33 @@ class PostgresBudgetStoreTests(unittest.TestCase):
         self.assertEqual(results.count(True), 5, results)
         self.assertEqual(gateway_budget.status()["calls_today"], 5)
 
+    def test_concurrent_team_reservations_never_exceed_the_team_cap(self):
+        """2026-11-29: the same race on a TEAM cap (5 x $0.01), with the platform
+        cap far above it, so only the team check can stop the sixth call. Then a
+        key round-trip on Postgres: only the hash is stored."""
+        import gateway_teams
+        budget_store.clear_scope("team:workbench")
+        lim = {**gateway_budget.limits(), "daily_usd_cap": 100.0, "per_request_usd_cap": 1.0,
+               "rate_limit_calls": 1000, "rate_window_seconds": 60}
+        tpol = {**gateway_teams.policy("workbench"), "daily_usd_cap": 0.05, "rate_limit_calls": 1000}
+        results = []
+        with mock.patch.object(gateway_budget, "limits", return_value=lim), \
+                mock.patch.object(gateway_teams, "policy", return_value=tpol), \
+                mock.patch.object(gateway_budget, "estimate_usd", return_value={"usd": 0.01, "basis": "test"}):
+            def go():
+                results.append(gateway_budget.reserve("anthropic", "claude-sonnet-5-5", "s", "u", 10,
+                                                      team="workbench")["allowed"])
+            threads = [threading.Thread(target=go) for _ in range(20)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join()
+        self.assertEqual(results.count(True), 5, results)
+        key = gateway_teams.create_key("workbench", "pg-test")
+        self.assertEqual(gateway_teams.resolve(key), "workbench")
+        self.assertTrue(gateway_teams.revoke(key))
+        self.assertIsNone(gateway_teams.resolve(key))
+
 
 if __name__ == "__main__":
     unittest.main()

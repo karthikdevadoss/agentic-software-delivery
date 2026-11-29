@@ -95,7 +95,7 @@ def build_plan(requirement: str, repo_context: str, api_key: str, create_fn=None
     or calls the V4 execution/write tools)."""
     prompt = PROMPT_TEMPLATE.format(repo_context=repo_context, requirement=requirement)
     result = reasoning_gateway.call(
-        purpose="SEMANTIC_REQUIREMENT_INTERPRETATION",
+        purpose="SEMANTIC_REQUIREMENT_INTERPRETATION", team="workbench",
         system_prompt="",
         user_message=prompt,
         max_tokens=6000,

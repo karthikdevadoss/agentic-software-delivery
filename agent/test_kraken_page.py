@@ -87,7 +87,7 @@ class KrakenPageTestCase(unittest.TestCase):
     def test_honest_gaps_are_stated(self):
         compact = _squash(HTML)
         for phrase in ("Kubernetes in production:", "AWS Bedrock, Ragas:", "one suite so far; the other six run on my own harness",
-                       "not on the public site", "Per-team budgets:", "survive redeploys",
+                       "not on the public site", "Per-team keys:", "survive redeploys",
                        "Notion and Slack connectors are not built",
                        "re-embeds only what changed", "removes deleted items",
                        "OpenTelemetry trace as a"):

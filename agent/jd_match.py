@@ -314,7 +314,7 @@ def extract_requirements(jd: str, create_fn=None) -> dict:
         purpose=PURPOSE, system_prompt=_SYSTEM_A,
         user_message=f"<<<JOB DESCRIPTION START>>>\n{jd}\n<<<JOB DESCRIPTION END>>>",
         max_tokens=STEP_A_MAX_TOKENS, create_fn=create_fn, effort=MODEL_EFFORT,
-        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5"))
+        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5"), team="jd-match")
     if not r.get("model_called"):
         return {"ok": False, "denial_reason": r.get("denial_reason"), "usage": r.get("usage")}
     items = _parse_json_array(r.get("text") or "")
@@ -351,7 +351,7 @@ def classify(requirements: list[dict], short: dict, create_fn=None) -> dict:
         purpose=PURPOSE, system_prompt=_SYSTEM_B,
         user_message=json.dumps(payload, ensure_ascii=False),
         max_tokens=STEP_B_MAX_TOKENS, create_fn=create_fn, effort=MODEL_EFFORT,
-        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5"))
+        model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5"), team="jd-match")
     if not r.get("model_called"):
         return {"ok": False, "denial_reason": r.get("denial_reason"), "usage": r.get("usage")}
     items = _parse_json_array(r.get("text") or "")

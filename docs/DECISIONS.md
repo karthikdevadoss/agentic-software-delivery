@@ -107,3 +107,12 @@
 - **Switched:** the agent tool loop, planner (`main.py`), durable workflow, `estimation.py` and the reasoning gateway's default. The LiteLLM proxy config gains a 5.5 route, and a test now fails if the gateway default has no proxy route.
 - **Not switched:** the Standing Interview, JD Match and the Triage Pydantic AI slice have their own quality checks, which cost model calls and were not re-run. They stay on Sonnet 5 rather than change unmeasured.
 - **Cost accepted:** about 6% more per run for the current model, with no measured quality change on these six safety cases.
+
+## 2026-11-29: per-team keys and budgets in the reasoning gateway
+
+- **What:** `agent/gateway_teams.json` gives each team (workbench, triage, standing-interview, jd-match, platform) its own daily cap, rate limit, allowed models and allowed purposes. `gateway_budget.reserve(team=...)` checks them inside the same transaction and lock as the platform caps, which stay the ceiling, and reserves against both scopes. Settling updates both rows.
+- **Why one transaction:** checking the team and the platform separately would let two racing calls each pass one check. Under one lock, 20 racing calls against a team cap of 5 get exactly 5, tested on SQLite and Postgres. Without the team check, 20 of 20 pass.
+- **Keys:** created by the owner only, shown once, stored as SHA-256 hashes in the budget store; unknown or revoked keys are refused. `POST /api/gateway/v1/call` lets a key holder call within the team's policy (401 bad key, 403 model or purpose not allowed, 429 cap or rate limit).
+- **Backward compatible:** a call that names no team keeps the old behaviour (platform caps only). Every internal caller now names its team.
+- **Rejected:** mapping teams from the call's purpose (purposes are shared between features, so it was ambiguous), and a separate per-team table of counters (it would duplicate the budget ledger and need its own lock).
+- **Found while doing it:** one Triage call did not name a model, so it had silently inherited the 5.5 default; it is now pinned to Sonnet 5 as the 2026-11-28 decision intended.

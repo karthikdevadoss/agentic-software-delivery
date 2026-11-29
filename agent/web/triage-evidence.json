@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-06T10:04:29Z",
-  "commit_sha": "80c3a94ac25bb182996f7840cbd146e2e71da710",
+  "generated_at": "2026-11-29T07:26:28Z",
+  "commit_sha": "0f2e256b171d8a7c9db7e6962960713c82b355f4",
   "working_tree_dirty": false,
   "scoring": null,
   "environment": {
-    "java": "openjdk version \"21.0.12.1\" 2026-08-18 LTS",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "docker_available": false,
     "anthropic_key_configured": false,
     "network_used_by_tests": "none to Railway: offline unit tests mock HTTP; Java tests run in-process"
@@ -36,7 +36,7 @@
             "failures": 0,
             "errors": 0,
             "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:43Z"
+            "report_time_utc": "2026-11-29T07:22:54Z"
           }
         }
       ]
@@ -67,7 +67,7 @@
             "failures": 0,
             "errors": 0,
             "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:43Z"
+            "report_time_utc": "2026-11-29T07:22:51Z"
           }
         }
       ]
@@ -98,7 +98,7 @@
             "failures": 0,
             "errors": 0,
             "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:42Z"
+            "report_time_utc": "2026-11-29T07:22:54Z"
           }
         },
         {
@@ -111,7 +111,7 @@
             "failures": 0,
             "errors": 0,
             "skipped": 2,
-            "report_time_utc": "2026-10-06T10:02:29Z"
+            "report_time_utc": "2026-11-29T07:22:52Z"
           }
         }
       ]
@@ -138,7 +138,7 @@
             "failures": 0,
             "errors": 0,
             "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:44Z"
+            "report_time_utc": "2026-11-29T07:22:53Z"
           }
         }
       ]
@@ -185,7 +185,7 @@
   "inputs": {
     "files": {
       "triage/scenarios.yaml": "3f2979208e6494353cd9c947bbf5c40d94bfb13a8d15393caef03f3ddad0843b",
-      "agent/triage_execution.py": "67288d0c39e96d3c70e2a2f7e0a4c8f2202f42abfca50f286400b8c7ef71cd36",
+      "agent/triage_execution.py": "e76aa596e601152f4245e1d86689ab55847f1cee1f76dc27a5b3b43857149f6e",
       "agent/triage_promotion.py": "82270c8201358081eb23a027a5aca9ee4cef23ea50e890cdeaaad6e06e6f9086",
       "agent/test_triage_execution.py": "bddaa34ba81eacef3c1602813c7b43f674b064e2b90893272b30a256b90f12a4",
       "agent/test_triage_promotion.py": "2077f9a51e66ce418fbfe04f253e948450ec23523fadcb04dcb80805ab99afc9",

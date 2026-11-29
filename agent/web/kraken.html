@@ -145,6 +145,9 @@
       <p>
         Closest to what I have built: one gateway with budgets, rate limits and a
         kill switch, a LiteLLM route, and an MCP server with token auth and scopes.
+        Each team (Workbench, Triage, Standing Interview) has its own key-able
+        budget: a daily cap, rate limit, allowed models and allowed purposes,
+        enforced in the same locked transaction as the platform ceiling.
         For usage insights, an AI Usage dashboard shows cost per verified result
         and recommendations backed by the data, and labels every number with where it came from.
       </p>
@@ -214,9 +217,10 @@
         from 2025. I would learn your clusters with the squad first.
         <strong>AWS Bedrock, Ragas:</strong> not used yet. <strong>Inspect AI:</strong>
         one suite so far; the other six run on my own harness. <strong>Hosted MCP:</strong> the MCP server runs and is
-        tested locally, not on the public site. <strong>Per-team budgets:</strong>
-        caps are platform-wide today; per-team keys, as a LiteLLM gateway would
-        issue them, are not built. <strong>Django:</strong> the platform's API is
+        tested locally, not on the public site. <strong>Per-team keys:</strong>
+        built (each team has its own cap, rate limit and allowed models), but no
+        outside team uses them yet; today the teams are the platform's own features.
+        <strong>Django:</strong> the platform's API is
         Python on Starlette; there is a small read-only Django admin slice over the
         same event ledger, run locally rather than hosted.
       </p>

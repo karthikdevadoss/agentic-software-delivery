@@ -260,7 +260,21 @@ def _java_version() -> str:
     if not java:
         return None
     out = subprocess.run([str(java), "-version"], capture_output=True, text=True).stderr
-    return out.splitlines()[0] if out else None
+    # The JVM prints "Picked up JAVA_TOOL_OPTIONS: ..." first when that variable
+    # is set (proxy settings in cloud sandboxes); that is not the version.
+    lines = [l for l in (out or "").splitlines() if l.strip() and not l.startswith("Picked up ")]
+    return lines[0] if lines else None
+
+
+def _docker_available() -> bool:
+    # A docker binary without a running daemon cannot run Testcontainers, so
+    # the binary alone is not "available".
+    if shutil.which("docker") is None:
+        return False
+    try:
+        return subprocess.run(["docker", "info"], capture_output=True, timeout=20).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def build_triage_evidence(*, scenarios, python_tests, environment, commit_sha, generated_at,
@@ -296,7 +310,7 @@ def main(argv: list) -> int:
         java_titles={l: java_only_title(l) for l in java_tests})
     environment = {
         "java": _java_version(),
-        "docker_available": shutil.which("docker") is not None,
+        "docker_available": _docker_available(),
         "anthropic_key_configured": bool(os.environ.get("ANTHROPIC_API_KEY")),
         "network_used_by_tests": "none to Railway: offline unit tests mock HTTP; Java tests run in-process",
     }

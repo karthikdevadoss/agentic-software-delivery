@@ -63,6 +63,14 @@ CREATE TABLE IF NOT EXISTS budget_ledger (
 );
 CREATE INDEX IF NOT EXISTS budget_scope_day ON budget_ledger (scope, day);
 CREATE INDEX IF NOT EXISTS budget_scope_ts ON budget_ledger (scope, ts);
+-- 2026-11-29: team keys. Only the SHA-256 of a key is stored, never the key.
+CREATE TABLE IF NOT EXISTS gateway_team_keys (
+    key_hash   TEXT PRIMARY KEY,
+    team       TEXT NOT NULL,
+    label      TEXT,
+    created_ts REAL NOT NULL,
+    revoked_ts REAL
+);
 """
 
 _init_lock = threading.Lock()
@@ -81,6 +89,13 @@ CREATE TABLE IF NOT EXISTS budget_ledger (
 );
 CREATE INDEX IF NOT EXISTS budget_scope_day ON budget_ledger (scope, day);
 CREATE INDEX IF NOT EXISTS budget_scope_ts ON budget_ledger (scope, ts);
+CREATE TABLE IF NOT EXISTS gateway_team_keys (
+    key_hash   TEXT PRIMARY KEY,
+    team       TEXT NOT NULL,
+    label      TEXT,
+    created_ts DOUBLE PRECISION NOT NULL,
+    revoked_ts DOUBLE PRECISION
+);
 """
 # Arbitrary fixed key for pg_advisory_xact_lock; "budget" in ASCII.
 _PG_LOCK_KEY = 0x627564676574
@@ -185,6 +200,28 @@ class Tx:
 
     def settle(self, row_id: int, usd: float) -> None:
         self._c.execute("UPDATE budget_ledger SET usd=?, settled=1 WHERE id=?", (usd, row_id))
+
+    # --- team keys (2026-11-29): hashes only ------------------------------------
+    def add_team_key(self, key_hash: str, team: str, label: str | None, ts: float) -> None:
+        self._c.execute("INSERT INTO gateway_team_keys (key_hash, team, label, created_ts) VALUES (?,?,?,?)",
+                        (key_hash, team, label, ts))
+
+    def team_for_key(self, key_hash: str):
+        """(team, revoked) or None."""
+        row = self._c.execute("SELECT team, revoked_ts FROM gateway_team_keys WHERE key_hash=?",
+                              (key_hash,)).fetchone()
+        return None if row is None else (row[0], row[1] is not None)
+
+    def revoke_team_key(self, key_hash: str, ts: float) -> bool:
+        cur = self._c.execute("UPDATE gateway_team_keys SET revoked_ts=? WHERE key_hash=? AND revoked_ts IS NULL",
+                              (ts, key_hash))
+        return (cur.rowcount if hasattr(cur, "rowcount") else 1) > 0
+
+    def list_team_keys(self):
+        return [{"team": r[0], "label": r[1], "created_ts": r[2], "revoked": r[3] is not None,
+                 "key_id": r[4][:12]}
+                for r in self._c.execute("SELECT team, label, created_ts, revoked_ts, key_hash "
+                                         "FROM gateway_team_keys ORDER BY created_ts").fetchall()]
 
 
 def _pg_connect():

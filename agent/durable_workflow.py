@@ -235,7 +235,7 @@ def investigate(state: WorkflowState, create_fn=None) -> dict:
                 system_prompt=("Summarise, in two plain sentences, what this software-change "
                                "requirement asks for. You are advisory only; nothing you say "
                                "is executed."),
-                user_message=req, max_tokens=200, create_fn=create_fn,
+                user_message=req, max_tokens=200, create_fn=create_fn, team="workbench",
                 model=os.environ.get("CLAUDE_MODEL", "claude-sonnet-5-5"))
             summary["model_called"] = bool(r.get("model_called"))
             summary["advisory"] = (r.get("text") or "")[:600] if r.get("model_called") else None
