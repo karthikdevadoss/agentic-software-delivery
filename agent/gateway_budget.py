@@ -101,11 +101,17 @@ def estimate_usd(provider: str, model: str, system_prompt: str, user_message: st
 
 
 def reserve(provider: str, model: str, system_prompt: str, user_message: str,
-            max_tokens: int, run_id: str | None = None) -> dict:
+            max_tokens: int, run_id: str | None = None, team: str | None = None,
+            purpose: str | None = None) -> dict:
     """Fail closed: if the budget store cannot be reached, refuse the call.
-    A cap that cannot be checked counts as reached (see budget_store.py)."""
+    A cap that cannot be checked counts as reached (see budget_store.py).
+
+    team (2026-11-29): the call is also checked against that team's own
+    policy (agent/gateway_teams.json): allowed model, allowed purpose, rate
+    limit and daily cap, inside the same transaction as the platform caps,
+    which stay the ceiling. An unknown team is refused."""
     try:
-        return _reserve(provider, model, system_prompt, user_message, max_tokens, run_id)
+        return _reserve(provider, model, system_prompt, user_message, max_tokens, run_id, team, purpose)
     except budget_store.StoreUnavailable as exc:
         return {"allowed": False, "status": "BUDGET_STORE_UNAVAILABLE",
                 "message": f"{exc}; refusing the call rather than running it unchecked",
@@ -113,7 +119,8 @@ def reserve(provider: str, model: str, system_prompt: str, user_message: str,
 
 
 def _reserve(provider: str, model: str, system_prompt: str, user_message: str,
-             max_tokens: int, run_id: str | None = None) -> dict:
+             max_tokens: int, run_id: str | None = None, team: str | None = None,
+             purpose: str | None = None) -> dict:
     """Atomically check every limit and, if all pass, record the reservation.
     Returns {"allowed": True, "reservation_id", "reserved_usd"} or
     {"allowed": False, "status", "message", "retry_after"}."""
@@ -124,6 +131,20 @@ def _reserve(provider: str, model: str, system_prompt: str, user_message: str,
     def refuse(status, message, retry_after):
         return {"allowed": False, "status": status, "message": message,
                 "retry_after": retry_after}
+
+    tpol = None
+    if team is not None:
+        import gateway_teams
+        try:
+            tpol = gateway_teams.policy(team)
+        except gateway_teams.TeamError as exc:
+            return refuse("UNKNOWN_TEAM", str(exc), 0)
+        if model not in tpol["allowed_models"]:
+            return refuse("MODEL_NOT_ALLOWED_FOR_TEAM",
+                          f"team {team!r} may not use {model!r}; allowed: {tpol['allowed_models']}", 0)
+        if purpose is not None and purpose not in tpol["allowed_purposes"]:
+            return refuse("PURPOSE_NOT_ALLOWED_FOR_TEAM",
+                          f"team {team!r} may not call for purpose {purpose!r}", 0)
 
     with budget_store.transaction() as tx:
         if est["usd"] > lim["per_request_usd_cap"]:
@@ -143,7 +164,21 @@ def _reserve(provider: str, model: str, system_prompt: str, user_message: str,
         if run_id is not None and tx.usd(SCOPE, day, run_id=run_id) + est["usd"] > lim["per_run_usd_cap"]:
             return refuse("RUN_CAP_REACHED",
                           f"per-run cap ${lim['per_run_usd_cap']:.2f} reached for run {run_id!r}", 0)
+        if tpol is not None:
+            tscope = f"team:{team}"
+            if tx.count_since(tscope, ts - tpol["rate_window_seconds"]) >= tpol["rate_limit_calls"]:
+                return refuse("TEAM_RATE_LIMITED",
+                              f"team {team!r} rate limit of {tpol['rate_limit_calls']} calls per "
+                              f"{tpol['rate_window_seconds']}s reached", tpol["rate_window_seconds"])
+            if tx.usd(tscope, day) + est["usd"] > tpol["daily_usd_cap"]:
+                return refuse("TEAM_DAILY_CAP_REACHED",
+                              f"team {team!r} daily cap ${tpol['daily_usd_cap']:.2f} reached "
+                              f"(reserved+settled today ${tx.usd(tscope, day):.4f})",
+                              _seconds_until_utc_midnight())
         rid = tx.insert(SCOPE, day, ts, run_id=run_id, usd=est["usd"])
+        if tpol is not None:
+            trid = tx.insert(f"team:{team}", day, ts, run_id=run_id, usd=est["usd"])
+            return {"allowed": True, "reservation_id": [rid, trid], "reserved_usd": est["usd"], "team": team}
     return {"allowed": True, "reservation_id": rid, "reserved_usd": est["usd"]}
 
 
@@ -151,9 +186,11 @@ def settle(reservation_id: int, actual_usd: float) -> None:
     """Replace a reservation's estimate with the measured cost. If the store
     is unreachable the worst-case reservation simply stays in place: spend is
     over-reported, never under-reported, and the paid call is not failed."""
+    ids = reservation_id if isinstance(reservation_id, (list, tuple)) else [reservation_id]
     try:
         with budget_store.transaction() as tx:
-            tx.settle(reservation_id, round(float(actual_usd), 6))
+            for rid in ids:  # platform row and, for a team call, the team row
+                tx.settle(rid, round(float(actual_usd), 6))
     except budget_store.StoreUnavailable:
         pass
 
@@ -191,6 +228,26 @@ def _status(lim: dict, day: str) -> dict:
         "rate_calls_remaining": max(lim["rate_limit_calls"] - recent, 0),
         "figures_are": "reserved worst-case estimates until a call settles to its measured cost",
     }
+
+
+def team_status() -> dict:
+    """Per-team spend today vs each team's cap (no keys, nothing secret)."""
+    import gateway_teams
+    day = _today()
+    try:
+        out = {}
+        with budget_store.transaction() as tx:
+            for name, t in gateway_teams.teams().items():
+                sc = gateway_teams.scope(name)
+                spent = tx.usd(sc, day)
+                out[name] = {"daily_usd_cap": t["daily_usd_cap"], "spent_or_reserved_usd": round(spent, 6),
+                             "remaining_usd": round(max(t["daily_usd_cap"] - spent, 0.0), 6),
+                             "calls_today": tx.count(sc, day), "rate_limit_calls": t["rate_limit_calls"],
+                             "rate_window_seconds": t["rate_window_seconds"],
+                             "allowed_models": t["allowed_models"], "description": t["description"]}
+        return {"day_utc": day, "teams": out}
+    except budget_store.StoreUnavailable as exc:
+        return {"day_utc": day, "store_available": False, "error": str(exc)}
 
 
 def _reset_for_tests() -> None:

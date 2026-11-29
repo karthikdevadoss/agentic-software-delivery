@@ -266,7 +266,7 @@ def analyze_with_llm(requirement: str, rag_context: RagContext, api_key: str | N
         system_prompt=ANALYSIS_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": user_message}],
         max_tokens=1024, api_key=api_key, create_fn=create_fn,
-        model="claude-sonnet-5",
+        model="claude-sonnet-5", team="workbench",
     )
     if not result["model_called"]:
         reason = result["denial_reason"]

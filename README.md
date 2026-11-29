@@ -43,7 +43,7 @@ code rather than asked for in a prompt.
 | --- | --- | --- |
 | 1 | [agent/write_tools.py](agent/write_tools.py) | The write boundary: propose → approve → apply. Approval stores a SHA-256 of the exact path and content; apply re-checks it, so content that changes after approval is refused. The model has no tool that approves. |
 | 2 | [agent/reasoning_gateway.py](agent/reasoning_gateway.py) | The only way to call a model: purpose check, budget reserved *before* the call, rate limit, kill switch. A test fails the build if code calls the SDK directly. |
-| 3 | [agent/budget_store.py](agent/budget_store.py) | Concurrency: a transaction-scoped Postgres advisory lock makes check-and-reserve atomic, so 20 racing calls cannot overspend a cap of 5 ([the race test](agent/test_budget_store_postgres.py)). An unreachable store refuses calls. |
+| 3 | [agent/budget_store.py](agent/budget_store.py) and [agent/gateway_teams.py](agent/gateway_teams.py) | Concurrency: a transaction-scoped Postgres advisory lock makes check-and-reserve atomic, so 20 racing calls cannot overspend a cap of 5 ([the race test](agent/test_budget_store_postgres.py)). An unreachable store refuses calls. |
 | 4 | [agent/durable_workflow.py](agent/durable_workflow.py) | A LangGraph graph that checkpoints to Postgres, pauses for a human with `interrupt()`, and resumes after a process death without repeating its one side effect. |
 | 5 | [agent/permission_retrieval.py](agent/permission_retrieval.py) | Retrieval access control: chunks the caller may not see are removed *before* similarity is computed, and an unknown role gets nothing. |
 | 6 | [agent/eval_runner.py](agent/eval_runner.py) | Seven labelled suites with written thresholds and a reproducibility hash. CI fails the build when a score drops below its threshold. |
@@ -67,7 +67,7 @@ code rather than asked for in a prompt.
 
 **Deliberately not built (yet):** a Kubernetes cluster (manifests are
 validated in CI only), a hosted MCP endpoint, Notion and Slack connectors,
-per-team budget keys, reconciliation against provider billing, and logins or
+reconciliation against provider billing, and logins or
 SSO. Each is listed with its reason on the pages where it would appear.
 
 **How it was built.** Most of the code is written by Claude Code, an AI coding

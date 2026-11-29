@@ -1,0 +1,76 @@
+{
+  "_about": "Per-team budgets for the reasoning gateway (2026-11-29). Each team has its own daily spend cap, rate limit, allowed models and allowed purposes, enforced in the same locked transaction as the platform-wide caps (agent/gateway_budget.py), which stay as the overall ceiling. Internal features name their team at the call site; external callers present a team key (stored only as a SHA-256 hash, see agent/gateway_teams.py). No secrets live in this file.",
+  "teams": {
+    "platform": {
+      "description": "Scripts and one-off owner tasks that name the platform team explicitly.",
+      "daily_usd_cap": 1.0,
+      "rate_limit_calls": 10,
+      "rate_window_seconds": 60,
+      "allowed_models": [
+        "claude-sonnet-5",
+        "claude-sonnet-5-5"
+      ],
+      "allowed_purposes": [
+        "SEMANTIC_REQUIREMENT_INTERPRETATION",
+        "HUMAN_EXPLANATION"
+      ]
+    },
+    "workbench": {
+      "description": "The Workbench agent, planner and durable workflow.",
+      "daily_usd_cap": 2.0,
+      "rate_limit_calls": 20,
+      "rate_window_seconds": 60,
+      "allowed_models": [
+        "claude-sonnet-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5"
+      ],
+      "allowed_purposes": [
+        "SEMANTIC_REQUIREMENT_INTERPRETATION",
+        "NOVEL_IMPLEMENTATION_PROPOSAL",
+        "GENUINE_AMBIGUITY_ANALYSIS"
+      ]
+    },
+    "triage": {
+      "description": "The public Incident Triage Lab: smaller budget, so a burst of visitors cannot starve other features.",
+      "daily_usd_cap": 1.0,
+      "rate_limit_calls": 10,
+      "rate_window_seconds": 60,
+      "allowed_models": [
+        "claude-sonnet-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "allowed_purposes": [
+        "NOVEL_ROOT_CAUSE_HYPOTHESES",
+        "NOVEL_IMPLEMENTATION_PROPOSAL"
+      ]
+    },
+    "standing-interview": {
+      "description": "The Standing Interview assistant.",
+      "daily_usd_cap": 1.0,
+      "rate_limit_calls": 10,
+      "rate_window_seconds": 60,
+      "allowed_models": [
+        "claude-sonnet-5",
+        "claude-sonnet-5-5"
+      ],
+      "allowed_purposes": [
+        "HUMAN_EXPLANATION"
+      ]
+    },
+    "jd-match": {
+      "description": "JD Match (a private surface; switched off on the public site).",
+      "daily_usd_cap": 0.5,
+      "rate_limit_calls": 5,
+      "rate_window_seconds": 60,
+      "allowed_models": [
+        "claude-sonnet-5",
+        "claude-sonnet-5-5"
+      ],
+      "allowed_purposes": [
+        "JD_REQUIREMENT_MATCHING"
+      ]
+    }
+  }
+}

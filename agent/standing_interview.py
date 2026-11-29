@@ -1310,7 +1310,7 @@ def answer(question: str, corpus: Corpus | None = None, create_fn=None) -> dict:
     import reasoning_gateway
     try:
         result = reasoning_gateway.call(
-            purpose="HUMAN_EXPLANATION",
+            purpose="HUMAN_EXPLANATION", team="standing-interview",
             system_prompt=system_prompt,
             user_message=user_prompt,
             max_tokens=MAX_ANSWER_TOKENS,
@@ -1377,7 +1377,7 @@ def answer(question: str, corpus: Corpus | None = None, create_fn=None) -> dict:
         # re-scanned in full below; nothing that fails the scan is shipped.
         leak_retried = True
         retry = _retry_call(
-            purpose="HUMAN_EXPLANATION",
+            purpose="HUMAN_EXPLANATION", team="standing-interview",
             system_prompt=system_prompt,
             user_message=(user_prompt
                           + "\n\nA previous attempt at this answer named a file or "
@@ -1412,7 +1412,7 @@ def answer(question: str, corpus: Corpus | None = None, create_fn=None) -> dict:
     voice = voice_violations(text, question)
     if voice:
         retry = _retry_call(
-            purpose="HUMAN_EXPLANATION",
+            purpose="HUMAN_EXPLANATION", team="standing-interview",
             system_prompt=system_prompt,
             user_message=(user_prompt
                           + "\n\nA previous attempt at this answer was rejected "

@@ -119,14 +119,15 @@ def _pre_flight(purpose, api_key, create_fn):
 
 
 def _reserve_budget(enforce_budget, real_client_call, model, system_prompt, user_text,
-                    max_tokens, run_id):
+                    max_tokens, run_id, team=None, purpose=None):
     """Durable budget/rate gate, run BEFORE the provider is contacted.
     Returns (denial_reason | None, reservation_id | None). Shared by call()
     and converse() so both are refused before they are billed."""
     if not (enforce_budget is True or (enforce_budget is None and real_client_call)):
         return None, None
     verdict = gateway_budget.reserve(
-        "anthropic", model, system_prompt, user_text, max_tokens, run_id=run_id)
+        "anthropic", model, system_prompt, user_text, max_tokens, run_id=run_id,
+        team=team, purpose=purpose)
     if not verdict["allowed"]:
         return f"BUDGET_{verdict['status']}: {verdict['message']}", None
     return None, verdict["reservation_id"]
@@ -183,6 +184,7 @@ def _converse_impl(
     model: str = "claude-sonnet-5-5",
     run_id: str | None = None,
     enforce_budget: bool | None = None,
+    team: str | None = None,
 ) -> dict:
     """Gateway entry point for caller-owned multi-turn / tool-calling /
     structured-output conversations. Makes exactly ONE request per call and
@@ -200,7 +202,7 @@ def _converse_impl(
     # The estimate is built from the whole conversation (system + messages).
     denial, reservation = _reserve_budget(
         enforce_budget, real_client_call, model, system_prompt,
-        _messages_text(messages) + _tools_text(tools), max_tokens, run_id)
+        _messages_text(messages) + _tools_text(tools), max_tokens, run_id, team=team, purpose=purpose)
     if denial:
         return _denied(denial, response=None)
     kwargs = {"model": model, "max_tokens": max_tokens, "system": system_prompt,
@@ -228,6 +230,7 @@ def _call_impl(
     model: str = "claude-sonnet-5-5",
     run_id: str | None = None,
     enforce_budget: bool | None = None,
+    team: str | None = None,
 ) -> dict:
     """The one sanctioned boundary for a single-shot advisory model call.
 
@@ -264,7 +267,8 @@ def _call_impl(
     if denial:
         return _denied(denial)
     denial, reservation = _reserve_budget(
-        enforce_budget, real_client_call, model, system_prompt, user_message, max_tokens, run_id)
+        enforce_budget, real_client_call, model, system_prompt, user_message, max_tokens, run_id,
+        team=team, purpose=purpose)
     if denial:
         return _denied(denial)
 
@@ -381,20 +385,20 @@ def _traced(entry, fn, *, purpose, model, max_tokens, effort=None, run_id=None):
 
 def call(purpose, system_prompt, user_message, max_tokens, api_key=None,
          create_fn=None, effort=None, model="claude-sonnet-5-5", run_id=None,
-         enforce_budget=None) -> dict:
+         enforce_budget=None, team=None) -> dict:
     """Traced wrapper: every call through the gateway -- including denials --
     is one `gateway.model_call` span. Contract/doc: see _call_impl."""
     return _traced(
         "call",
         lambda: _call_impl(purpose, system_prompt, user_message, max_tokens,
                            api_key=api_key, create_fn=create_fn, effort=effort,
-                           model=model, run_id=run_id, enforce_budget=enforce_budget),
+                           model=model, run_id=run_id, enforce_budget=enforce_budget, team=team),
         purpose=purpose, model=model, max_tokens=max_tokens, effort=effort)
 
 
 def converse(purpose, system_prompt, messages, max_tokens, tools=None, api_key=None,
              create_fn=None, model="claude-sonnet-5-5", run_id=None,
-             enforce_budget=None) -> dict:
+             enforce_budget=None, team=None) -> dict:
     """Traced wrapper for the multi-turn / tool-calling entry point: same
     `gateway.model_call` span (entry="converse") with model, tokens, cost and
     outcome as call(). Contract/doc: see _converse_impl."""
@@ -402,5 +406,5 @@ def converse(purpose, system_prompt, messages, max_tokens, tools=None, api_key=N
         "converse",
         lambda: _converse_impl(purpose, system_prompt, messages, max_tokens, tools=tools,
                                api_key=api_key, create_fn=create_fn, model=model,
-                               run_id=run_id, enforce_budget=enforce_budget),
+                               run_id=run_id, enforce_budget=enforce_budget, team=team),
         purpose=purpose, model=model, max_tokens=max_tokens)

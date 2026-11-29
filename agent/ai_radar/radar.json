@@ -193,11 +193,24 @@
       "last_reviewed": "2026-11-28"
     },
     {
+      "id": "team-budgets",
+      "name": "Per-team keys and budgets",
+      "category": "Protocols and tools",
+      "ring": "adopt",
+      "summary": "Each team (Workbench, Triage, Standing Interview, JD Match) has its own daily cap, rate limit, allowed models and allowed purposes, checked in the same locked transaction as the platform ceiling. Team keys are stored only as SHA-256 hashes; a revoked or unknown key is refused. 20 racing calls against a team cap of 5 get exactly 5, on SQLite and Postgres.",
+      "evidence": [
+        "agent/gateway_teams.py",
+        "agent/gateway_teams.json",
+        "agent/test_gateway_teams.py"
+      ],
+      "last_reviewed": "2026-11-29"
+    },
+    {
       "id": "litellm",
       "name": "LiteLLM gateway route",
       "category": "Protocols and tools",
       "ring": "trial",
-      "summary": "Opt-in local proxy route behind the same gateway; production calls Anthropic directly. Per-team keys are the next step.",
+      "summary": "Opt-in local proxy route behind the same gateway; production calls Anthropic directly. Per-team keys and budgets are built into the platform's own gateway instead (see that entry).",
       "evidence": [
         "agent/litellm_route.py",
         "docs/LITELLM_GATEWAY.md"

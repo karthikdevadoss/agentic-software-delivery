@@ -54,6 +54,7 @@ class GatewayModel(Model):
     create_fn: object = None
     effort: str | None = None
     gateway_model: str = "claude-sonnet-5"
+    gateway_team: str | None = "triage"  # 2026-11-29: only Triage uses this slice
     gateway_calls: list = field(default_factory=list)  # every raw gateway result, for usage/audit
 
     def __post_init__(self):
@@ -82,7 +83,7 @@ class GatewayModel(Model):
         result = reasoning_gateway.call(
             purpose=self.purpose, system_prompt="\n\n".join(instructions), user_message=user,
             max_tokens=self.max_tokens, api_key=self.api_key, create_fn=self.create_fn,
-            effort=self.effort, model=self.gateway_model,
+            effort=self.effort, model=self.gateway_model, team=self.gateway_team,
         )
         self.gateway_calls.append(result)
         if result["text"] is None:

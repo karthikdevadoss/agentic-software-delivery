@@ -1743,6 +1743,101 @@ async def get_sessions_data(request: Request):
     return JSONResponse(await run_in_threadpool(sessions_data.build_sessions_snapshot, include_test_data))
 
 
+# --- Per-team gateway keys (2026-11-29) -------------------------------------------
+# Owner-only key admin; a team key lets its holder call the gateway within that
+# team's policy (agent/gateway_teams.json), under the platform-wide ceiling.
+
+_TEAM_CALL_REFUSAL_STATUS = {
+    "UNKNOWN_TEAM": 403, "MODEL_NOT_ALLOWED_FOR_TEAM": 403, "PURPOSE_NOT_ALLOWED_FOR_TEAM": 403,
+    "TEAM_RATE_LIMITED": 429, "TEAM_DAILY_CAP_REACHED": 429, "RATE_LIMITED": 429,
+    "DAILY_CAP_REACHED": 429, "RUN_CAP_REACHED": 429, "REQUEST_CAP_REACHED": 400,
+    "BUDGET_STORE_UNAVAILABLE": 503,
+}
+
+
+async def gateway_keys_create(request: Request):
+    import gateway_teams
+    if not owner_auth.is_owner(request.headers):
+        return JSONResponse({"error": "creating team keys needs the owner token"}, status_code=403)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "body must be JSON"}, status_code=400)
+    team, label = (body or {}).get("team"), (body or {}).get("label")
+    if not isinstance(team, str) or (label is not None and (not isinstance(label, str) or len(label) > 80)):
+        return JSONResponse({"error": "team (string) required; label optional, at most 80 characters"}, status_code=400)
+    try:
+        key = await run_in_threadpool(gateway_teams.create_key, team, label)
+    except gateway_teams.TeamError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=400)
+    except budget_store.StoreUnavailable as exc:
+        return JSONResponse({"error": str(exc)}, status_code=503)
+    return JSONResponse({"team": team, "label": label, "key": key,
+                         "note": "Shown once. Only a SHA-256 hash is stored; a lost key must be revoked and replaced."})
+
+
+async def gateway_keys_list(request: Request):
+    import gateway_teams
+    if not owner_auth.is_owner(request.headers):
+        return JSONResponse({"error": "listing team keys needs the owner token"}, status_code=403)
+    try:
+        return JSONResponse({"keys": await run_in_threadpool(gateway_teams.list_keys)})
+    except budget_store.StoreUnavailable as exc:
+        return JSONResponse({"error": str(exc)}, status_code=503)
+
+
+async def gateway_keys_revoke(request: Request):
+    import gateway_teams
+    if not owner_auth.is_owner(request.headers):
+        return JSONResponse({"error": "revoking team keys needs the owner token"}, status_code=403)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "body must be JSON"}, status_code=400)
+    key = (body or {}).get("key")
+    if not isinstance(key, str):
+        return JSONResponse({"error": "key required"}, status_code=400)
+    try:
+        return JSONResponse({"revoked": await run_in_threadpool(gateway_teams.revoke, key)})
+    except budget_store.StoreUnavailable as exc:
+        return JSONResponse({"error": str(exc)}, status_code=503)
+
+
+async def gateway_team_call(request: Request):
+    """One gateway call authorised by a team key (X-Team-Key). Every limit is
+    the team's own, checked in the same transaction as the platform ceiling."""
+    import gateway_teams
+    import reasoning_gateway
+    try:
+        team = await run_in_threadpool(gateway_teams.resolve, request.headers.get("x-team-key"))
+    except budget_store.StoreUnavailable as exc:
+        return JSONResponse({"error": f"{exc}; refusing rather than running unchecked"}, status_code=503)
+    if team is None:
+        return JSONResponse({"error": "a valid, unrevoked X-Team-Key is required"}, status_code=401)
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"error": "body must be JSON"}, status_code=400)
+    body = body or {}
+    purpose, system, message = body.get("purpose"), body.get("system", ""), body.get("message")
+    max_tokens, model = body.get("max_tokens", 512), body.get("model", "claude-sonnet-5-5")
+    if not (isinstance(purpose, str) and isinstance(system, str) and isinstance(message, str)
+            and isinstance(model, str) and isinstance(max_tokens, int) and not isinstance(max_tokens, bool)):
+        return JSONResponse({"error": "purpose, message (strings) required; system, model strings; max_tokens integer"},
+                            status_code=400)
+    if not (1 <= max_tokens <= 2000) or len(message) > 20000 or len(system) > 20000:
+        return JSONResponse({"error": "max_tokens must be 1-2000; system and message at most 20000 characters"},
+                            status_code=400)
+    result = await run_in_threadpool(lambda: reasoning_gateway.call(
+        purpose=purpose, system_prompt=system, user_message=message, max_tokens=max_tokens,
+        model=model, team=team, enforce_budget=True))
+    if not result.get("model_called"):
+        reason = result.get("denial_reason") or "refused"
+        code = next((v for k, v in _TEAM_CALL_REFUSAL_STATUS.items() if reason.startswith(f"BUDGET_{k}:")), 403)
+        return JSONResponse({"team": team, "refused": reason}, status_code=code)
+    return JSONResponse({"team": team, "text": result["text"], "usage": result.get("usage")})
+
+
 async def budget_status(request: Request):
     """Remaining durable budget for the Usage page. Read-only, counts and caps
     only -- no visitor identities. Gateway dollars are reserved worst-case
@@ -1754,6 +1849,7 @@ async def budget_status(request: Request):
         store = budget_store.backend()
         return {
             "gateway": gateway_budget.status(),
+            "gateway_teams": gateway_budget.team_status(),
             "triage": {**tri, "calls_remaining": tri_left},
             "standing_interview": {
                 "answers_today": si["answers_today"],
@@ -2754,6 +2850,10 @@ routes = [
     Route("/api/dashboard", get_dashboard_data, methods=["GET"]),
     Route("/api/sessions", get_sessions_data, methods=["GET"]),
     Route("/api/budget", budget_status, methods=["GET"]),
+    Route("/api/gateway/keys", gateway_keys_list, methods=["GET"]),
+    Route("/api/gateway/keys", gateway_keys_create, methods=["POST"]),
+    Route("/api/gateway/keys/revoke", gateway_keys_revoke, methods=["POST"]),
+    Route("/api/gateway/v1/call", gateway_team_call, methods=["POST"]),
     Route("/api/dev-sessions/start", start_dev_session_route, methods=["POST"]),
     Route("/api/dev-sessions/stop", stop_dev_session_route, methods=["POST"]),
     Route("/api/target-app", get_target_app, methods=["GET"]),

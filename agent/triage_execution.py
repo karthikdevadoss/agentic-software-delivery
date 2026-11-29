@@ -303,6 +303,9 @@ def _call_model_text(system_prompt: str, user_message: str, max_tokens: int,
     result = reasoning_gateway.call(
         purpose=purpose, system_prompt=system_prompt, user_message=user_message,
         max_tokens=max_tokens, api_key=api_key, create_fn=create_fn, effort=effort,
+        # 2026-11-29: pinned to Sonnet 5 (its own eval was not re-run on 5.5) and
+        # charged to the triage team's budget (agent/gateway_teams.json).
+        model="claude-sonnet-5", team="triage",
     )
     if result["text"] is None:
         return None, {"explanation": result["denial_reason"]}, result["usage"]

@@ -202,7 +202,7 @@ def run_agent_loop(
             purpose=GATEWAY_PURPOSE, system_prompt=system_prompt,
             messages=messages, max_tokens=MAX_TOKENS,
             tools=tool_schemas if tools_enabled else None,
-            api_key=api_key, create_fn=create_fn, model=MODEL,
+            api_key=api_key, create_fn=create_fn, model=MODEL, team="workbench",
         )
         if not result["model_called"]:
             reason = result["denial_reason"]
