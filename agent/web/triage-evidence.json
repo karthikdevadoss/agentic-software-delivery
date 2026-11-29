@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-06T10:04:29Z",
-  "commit_sha": "80c3a94ac25bb182996f7840cbd146e2e71da710",
+  "generated_at": "2026-11-29T07:10:10Z",
+  "commit_sha": "abce1a41fa536586fdf7465b0eca4c66febdb88d",
   "working_tree_dirty": false,
   "scoring": null,
   "environment": {
-    "java": "openjdk version \"21.0.12.1\" 2026-08-18 LTS",
-    "docker_available": false,
-    "anthropic_key_configured": false,
+    "java": "Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38883 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=",
+    "docker_available": true,
+    "anthropic_key_configured": true,
     "network_used_by_tests": "none to Railway: offline unit tests mock HTTP; Java tests run in-process"
   },
   "scenarios": [
@@ -31,13 +31,7 @@
           "file": "app/src/test/java/com/example/customer/triage/TriageScenarioAIntegrationTest.java",
           "declared_tests": 5,
           "needs_docker": false,
-          "result": {
-            "tests": 5,
-            "failures": 0,
-            "errors": 0,
-            "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:43Z"
-          }
+          "result": null
         }
       ]
     },
@@ -62,13 +56,7 @@
           "file": "app/src/test/java/com/example/customer/triage/TriageScenarioBIntegrationTest.java",
           "declared_tests": 4,
           "needs_docker": false,
-          "result": {
-            "tests": 4,
-            "failures": 0,
-            "errors": 0,
-            "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:43Z"
-          }
+          "result": null
         }
       ]
     },
@@ -93,26 +81,14 @@
           "file": "app/src/test/java/com/example/customer/triage/TriageScenarioCIntegrationTest.java",
           "declared_tests": 4,
           "needs_docker": false,
-          "result": {
-            "tests": 4,
-            "failures": 0,
-            "errors": 0,
-            "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:42Z"
-          }
+          "result": null
         },
         {
           "class": "TriageScenarioCPostgresIntegrationTest",
           "file": "app/src/test/java/com/example/customer/triage/TriageScenarioCPostgresIntegrationTest.java",
           "declared_tests": 2,
           "needs_docker": true,
-          "result": {
-            "tests": 2,
-            "failures": 0,
-            "errors": 0,
-            "skipped": 2,
-            "report_time_utc": "2026-10-06T10:02:29Z"
-          }
+          "result": null
         }
       ]
     },
@@ -133,13 +109,7 @@
           "file": "app/src/test/java/com/example/customer/triage/TriageScenarioDIntegrationTest.java",
           "declared_tests": 5,
           "needs_docker": false,
-          "result": {
-            "tests": 5,
-            "failures": 0,
-            "errors": 0,
-            "skipped": 0,
-            "report_time_utc": "2026-10-06T10:02:44Z"
-          }
+          "result": null
         }
       ]
     }
@@ -174,18 +144,30 @@
       "why": "There is no labelled set of expected diagnoses for the triage scenarios, so no accuracy can be measured. None is shown."
     },
     {
-      "what": "AI diagnosis and AI candidate-patch generation (real model calls)",
-      "why": "No ANTHROPIC_API_KEY in this environment; the unit tests exercise this code with an injected fake model instead."
+      "what": "Java TriageScenarioAIntegrationTest",
+      "why": "No surefire report found: the Java tests were not run where this file was published (needs JDK 21)."
     },
     {
-      "what": "Java TriageScenarioCPostgresIntegrationTest (2 tests skipped)",
-      "why": "Testcontainers real-Postgres test; skipped automatically because no Docker is available where this was published. It runs in CI on GitHub's Docker-enabled runners."
+      "what": "Java TriageScenarioBIntegrationTest",
+      "why": "No surefire report found: the Java tests were not run where this file was published (needs JDK 21)."
+    },
+    {
+      "what": "Java TriageScenarioCIntegrationTest",
+      "why": "No surefire report found: the Java tests were not run where this file was published (needs JDK 21)."
+    },
+    {
+      "what": "Java TriageScenarioCPostgresIntegrationTest",
+      "why": "No surefire report found: the Java tests were not run where this file was published (needs JDK 21)."
+    },
+    {
+      "what": "Java TriageScenarioDIntegrationTest",
+      "why": "No surefire report found: the Java tests were not run where this file was published (needs JDK 21)."
     }
   ],
   "inputs": {
     "files": {
       "triage/scenarios.yaml": "3f2979208e6494353cd9c947bbf5c40d94bfb13a8d15393caef03f3ddad0843b",
-      "agent/triage_execution.py": "67288d0c39e96d3c70e2a2f7e0a4c8f2202f42abfca50f286400b8c7ef71cd36",
+      "agent/triage_execution.py": "e76aa596e601152f4245e1d86689ab55847f1cee1f76dc27a5b3b43857149f6e",
       "agent/triage_promotion.py": "82270c8201358081eb23a027a5aca9ee4cef23ea50e890cdeaaad6e06e6f9086",
       "agent/test_triage_execution.py": "bddaa34ba81eacef3c1602813c7b43f674b064e2b90893272b30a256b90f12a4",
       "agent/test_triage_promotion.py": "2077f9a51e66ce418fbfe04f253e948450ec23523fadcb04dcb80805ab99afc9",
