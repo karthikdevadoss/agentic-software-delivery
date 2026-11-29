@@ -11,12 +11,17 @@ own test (the tautology risk the Owner explicitly warned about).
 Run: python agent/test_demo_catalogue.py
 """
 
+import re
 import unittest
 from pathlib import Path
 
 import demo_catalogue as dc
 
 BASELINE = (Path(__file__).resolve().parent / "demo_baseline" / "index.html").read_text(encoding="utf-8")
+# The footer element exactly as the baseline has it (2026-11-29: it now carries a
+# build-info span, so tests take it from the file instead of hard-coding it).
+FOOTER = re.search(r'<footer class="app-footer">.*?</footer>', BASELINE).group(0)
+
 
 
 class Layer1PolicyTestCase(unittest.TestCase):
@@ -200,7 +205,7 @@ class Layer3ChangeDiffTestCase(unittest.TestCase):
         buttons, or unrelated sections."""
         new_content = dc.apply_operation(BASELINE, "subtitle_text", "Totally Different Subtitle")
         for unrelated_marker in ("function authFetch", "eng-menu", "appt-check-btn",
-                                  '<footer class="app-footer">Powered by Agentic Delivery</footer>'):
+                                  FOOTER):
             self.assertIn(unrelated_marker, new_content, f"{unrelated_marker!r} should be unchanged but is missing/altered")
 
     def test_no_op_value_raises_rather_than_silently_committing_nothing(self):
@@ -219,15 +224,12 @@ class Layer3ChangeDiffTestCase(unittest.TestCase):
     def test_ambiguous_anchor_refuses_to_apply(self):
         """If a field's anchor pattern would match more than once, the
         module must refuse rather than guess which occurrence to change."""
-        duplicated = BASELINE.replace(
-            '<footer class="app-footer">Powered by Agentic Delivery</footer>',
-            '<footer class="app-footer">Powered by Agentic Delivery</footer>\n<footer class="app-footer">Powered by Agentic Delivery</footer>',
-        )
+        duplicated = BASELINE.replace(FOOTER, FOOTER + "\n" + FOOTER)
         with self.assertRaises(RuntimeError):
             dc.apply_operation(duplicated, "footer_text", "New Value")
 
     def test_missing_anchor_refuses_to_apply(self):
-        stripped = BASELINE.replace('<footer class="app-footer">Powered by Agentic Delivery</footer>', "")
+        stripped = BASELINE.replace(FOOTER, "")
         with self.assertRaises(RuntimeError):
             dc.apply_operation(stripped, "footer_text", "New Value")
 
@@ -321,3 +323,16 @@ class RealTargetFileTests(unittest.TestCase):
         self.assertEqual(demo_catalogue.extract_current_value(new, "footer_text"),
                          "Changes ship only after a person approves them")
         demo_catalogue.compute_single_line_diff(content, new)
+
+
+class ResetBaselineTests(unittest.TestCase):
+    """2026-11-29: "Reset demo" restores agent/demo_baseline/index.html. It had
+    drifted (15 Sep copy vs the 29 Sep page), so a reset would have rolled the
+    live Customer App back two months. The baseline must equal the real page;
+    when the page changes on purpose, copy it to the baseline in the same commit."""
+
+    def test_reset_baseline_matches_the_real_page(self):
+        base = pathlib.Path(__file__).resolve().parent
+        real = (base.parent / "app" / "src" / "main" / "resources" / "static" / "index.html").read_text(encoding="utf-8")
+        baseline = (base / "demo_baseline" / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(baseline, real, "copy app/src/main/resources/static/index.html to agent/demo_baseline/index.html")
