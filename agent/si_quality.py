@@ -24,9 +24,9 @@ What it checks
    it states an absence, a scope limit, a recall limit or an ownership
    disclaimer. It is UNSOLICITED unless the question actually invited it. The
    budget is zero.
-2. TENSE. NRG is current employment; BCBSA and Marsh are past. An answer that
-   frames NRG in the past tense says he has left a job he still holds. Live
-   answers are already correct here, so this is a regression guard.
+2. TENSE. Corrected 2026-11-29: the NRG client assignment ended in May 2026
+   (employment with Remote continues), and BCBSA and Marsh are past. An answer
+   that frames NRG as current says he is still on an assignment that has ended.
 3. OVER-REFUSAL. Every existing refusal test proves a refusal *happens*; none
    proves a legitimate question is *not* refused. Question m -- "describe a
    technical disagreement and how you resolved it" -- was refused on all three
@@ -256,14 +256,13 @@ class QualityReport:
 # --------------------------------------------------------------------------
 # Tense
 # --------------------------------------------------------------------------
-# NRG is current employment; BCBSA and Marsh are past. Only EMPLOYMENT framing
-# is checked -- "At NRG I built the retry handler" is correct past tense for a
-# finished task and must not be flagged. "I worked at NRG" is not: it says he
-# has left a job he still holds.
-_NRG_PAST = re.compile(
-    r"\b(I\s+worked\s+at\s+NRG|when\s+I\s+was\s+at\s+NRG|my\s+time\s+at\s+NRG|"
-    r"I\s+used\s+to\s+work\s+at\s+NRG|during\s+my\s+time\s+at\s+NRG|"
-    r"I\s+was\s+at\s+NRG|while\s+I\s+was\s+at\s+NRG)\b", re.I)
+# Since 2026-11-29: the NRG assignment ended (May 2026). Only EMPLOYMENT framing
+# is checked -- "At NRG I built the retry handler" is fine -- and "I still work
+# at NRG" is now the error: it claims an assignment that has ended.
+_NRG_PAST = re.compile(  # name kept for callers; since 2026-11-29 it matches CURRENT-tense NRG framing
+    r"\b(I\s+(still\s+)?work\s+(at|on|for)\s+NRG|I'?m\s+(still\s+)?(at|on)\s+NRG|"
+    r"I\s+am\s+(still\s+)?(at|on)\s+NRG|currently\s+(at|on|with)\s+NRG|"
+    r"(and|which)\s+I\s+still\s+do|NRG[^.!?]{0,60}\b(to\s+date|ongoing|to\s+this\s+day))\b", re.I)
 _PAST_EMPLOYER_PRESENT = re.compile(
     r"\b(I\s+(work|am\s+working)\s+at\s+(BCBSA|Marsh)|"
     r"I\s+currently\s+\w+\s+at\s+(BCBSA|Marsh)|"
@@ -274,7 +273,7 @@ def _tense_errors(answer: str) -> list[str]:
     errors = []
     for sentence in split_sentences(answer):
         if _NRG_PAST.search(sentence):
-            errors.append(f"NRG framed as past employment: {sentence}")
+            errors.append(f"NRG framed as current (the assignment ended May 2026): {sentence}")
         if _PAST_EMPLOYER_PRESENT.search(sentence):
             errors.append(f"past employer framed as current: {sentence}")
     return errors

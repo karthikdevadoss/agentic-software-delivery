@@ -362,7 +362,7 @@ VALUE_LEDGER = {
     "learning_value": {"level": "HIGH", "reason": "Multiple real security gaps found and fixed during development (secret-filename check, approval-binding substitution, exact-match vs substring test mistake, EOF fail-closed) plus two real UI defects found through actual use and root-caused, not guessed."},
     "career_interview_value": {"level": "HIGH", "reason": "docs/EXPERIENCE_EVIDENCE.md maps 13 implemented capabilities to file-level evidence and tests; several are concrete 'describe a bug you found and fixed' interview stories backed by real code."},
     "portfolio_value": {"level": "MEDIUM", "reason": "Control UI + Dashboard are demoable today; not yet deployed publicly (Vercel deploy is a planned next step, not done)."},
-    "customer_commercial_value": {"level": "NOT ASSESSED", "reason": "No real customer or pilot has used this system yet (YogaCRM pilot is a future strategic target, not started) — no evidence basis for a commercial-value claim yet."},
+    "customer_commercial_value": {"level": "NOT ASSESSED", "reason": "No real customer or pilot has used this system yet — no evidence basis for a commercial-value claim yet."},
     "risk_reduction": {"level": "HIGH", "reason": "The human-approval boundary is structurally enforced (approve/reject never exposed as an LLM tool, verified by exact set-membership tests) and fails closed without a human present — the highest-risk failure modes for an agentic write system are covered by tests, not just policy."},
 }
 
@@ -432,7 +432,7 @@ def build_sessions_snapshot(include_test_data: bool = False) -> dict:
         "score_dimensions": SCORE_DIMENSIONS,
         "consumption_categories": [
             "development", "product_runtime", "benchmark", "portfolio_demo",
-            "trainer_demo", "staging", "yogacrm_pilot", "customer_production",
+            "trainer_demo", "staging", "external_pilot", "customer_production",
         ],
         "event_ledger": _event_ledger_recent(include_test_data=include_test_data),
         # Same canonical source Dashboard's Economics/Consumption section

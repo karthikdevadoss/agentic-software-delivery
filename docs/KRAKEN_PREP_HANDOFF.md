@@ -21,7 +21,9 @@ Read it, then `START_HERE.md`.
   deploy's model quality gate has been skipped with `SKIP_MODEL_GATE=1`, with
   owner approval each time. Do not run model-calling evals without asking.
 - Any page claim about the owner's career must match the submitted CV. Headline:
-  "Senior AI Platform Engineer". Never invent salary, titles or years.
+  "Senior AI Platform Engineer" on the submitted CV (historical); public pages use the owner-approved
+  positioning of 2026-11-29: "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI".
+  Never invent salary, titles or years.
 
 ## Done (26 Nov 2026), all merged and live
 

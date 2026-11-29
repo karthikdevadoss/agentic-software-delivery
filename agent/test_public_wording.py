@@ -38,7 +38,7 @@ BANNED = [
     (r"Not in this portfolio|Honest gaps", "gap section"),
 ]
 
-HEADLINE = "Senior AI Platform Engineer"
+HEADLINE = "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI"  # owner-approved 2026-11-29
 
 
 class BannedWording(unittest.TestCase):
@@ -54,10 +54,10 @@ class Headline(unittest.TestCase):
     def test_headline_on_home_interviewer_and_recruiters(self):
         home = (WEB / "home.html").read_text(encoding="utf-8")
         self.assertIn(f'<p class="role">{HEADLINE}</p>', home)
-        self.assertIn(f"<title>Karthikeyan Devadoss — {HEADLINE}</title>", home)
+        self.assertIn("<title>Karthikeyan Devadoss — Software Engineer</title>", home)
         self.assertIn(f'<p class="iv-role">{HEADLINE}</p>',
                       (WEB / "interviewer.html").read_text(encoding="utf-8"))
-        self.assertIn(f"headline: {HEADLINE}",
+        self.assertIn(f'headline: "{HEADLINE}"',
                       (AGENT / "recruiters_source.yaml").read_text(encoding="utf-8"))
 
     def test_location_is_berlin_germany(self):

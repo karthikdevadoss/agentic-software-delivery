@@ -137,13 +137,14 @@ class TenseIsCorrect(unittest.TestCase):
     seen go red is not a guard, hence the seeded mutation below."""
 
     def test_tense_gate_catches_a_seeded_past_tense_nrg_answer(self):
-        seeded = "I worked at NRG on the payments retry handler and the batch jobs."
-        report = assess(
-            "what are you working on at NRG right now", seeded, "answered"
-        )
-        self.assertTrue(
-            report.tense_errors, "the tense gate did not catch past-tense NRG"
-        )
+        # Since 2026-11-29 the NRG assignment has ended: CURRENT framing is the error.
+        seeded = "I still work at NRG on the payments retry handler and the batch jobs."
+        report = assess("what are you working on at NRG right now", seeded, "answered")
+        self.assertTrue(report.tense_errors, "the tense gate did not catch current-tense NRG")
+
+    def test_tense_gate_allows_the_ended_assignment(self):
+        fine = "I worked at NRG until May 2026, mostly on the billing and profile services."
+        self.assertFalse(assess("tell me about NRG", fine, "answered").tense_errors)
 
     def test_tense_gate_allows_past_tense_for_a_finished_task_at_nrg(self):
         """'At NRG I built X' is correct past tense for completed work and must

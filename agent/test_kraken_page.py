@@ -51,13 +51,15 @@ class KrakenPageTestCase(unittest.TestCase):
         self.assertNotIn("fonts.googleapis.com", HTML)
 
     def test_headline_and_nrg_facts_match_cv(self):
-        self.assertIn('<p class="iv-role">Senior AI Platform Engineer</p>', HTML)
+        # 2026-11-29 owner-approved corrections: NRG assignment ended May 2026; no unverified AI-team or
+        # productivity claims; the platform is described as built substantially with Claude Code.
+        self.assertIn('<p class="iv-role">Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI</p>', HTML)
         compact = _squash(HTML)
-        for phrase in ("Since March 2022 I have worked for NRG Energy through Remote, my employer",
-                       "one of a handful of engineers in the initial core AI team at NRG",
-                       "cutting routine work time by about 20%",
-                       "separate from NRG"):
+        for phrase in ("From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy", "through my employer, Remote",
+                       "built substantially with Claude Code", "separate from NRG"):
             self.assertIn(phrase, compact)
+        for removed in ("core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
+            self.assertNotIn(removed, compact)
 
     def test_all_four_areas_and_three_squads(self):
         for h in ("Access", "Context", "Enablement", "Governance", "Tooling", "Evals &amp; Observability"):
