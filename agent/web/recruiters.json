@@ -850,7 +850,13 @@
     "offline": "passed",
     "online": null
   },
-  "quotes_verified": null,
+  "quotes_verified": {
+    "quotes": 72,
+    "against": "posting text captured on 2026-10-06",
+    "source_sha256": "7dc75df351da247816a9e588cebfe7d995642181df0f63012b02dad251c16986",
+    "carried_from_source_sha256": "6e93e2be9b5840bff606e6fc119a13b6dfbd28c73d46797302a9e449becc7359",
+    "carried_because": "2026-10-21 and 2026-11-25 edits changed profile, evidence links and limit text only; all 72 posting quotes are byte-identical to the verified source; 2026-11-26 edit changed profile.headline only (checked: source YAML identical apart from that key), so all 72 posting quotes are unchanged; 2026-11-28 edit changed one evidence label only ('six suites' -> 'seven suites'; checked: the parsed YAML differs in that one value), so all 72 posting quotes are unchanged; 2026-11-29 edit changed profile.headline and profile.nrg only (checked by parsing both YAML versions: no other key differs), so all 72 posting quotes are unchanged"
+  },
   "inputs": {
     "agent/recruiters_source.yaml": "7dc75df351da247816a9e588cebfe7d995642181df0f63012b02dad251c16986",
     "agent/web/case-study-durable-agent.html": "11bfa58c89c186e181b4336b4e7d39884c930fac569f0493596df01b96a4cfdf",
