@@ -812,10 +812,23 @@ class CurrentFactsTestCase(unittest.TestCase):
     def test_current_facts_are_in_every_system_prompt(self):
         for corpus in (None, make_corpus()):
             prompt = si.build_system_prompt(corpus)
-            self.assertIn("since March 2022", prompt)
-            self.assertIn("initial\n  core AI team at NRG", prompt)
-            self.assertIn("about 20%", prompt)
+            # corrected 2026-11-29 (owner-approved)
+            self.assertIn("From March 2022 to May 2026", prompt)
+            self.assertIn("do not say I still work on NRG", prompt)
+            self.assertIn("built substantially\n  with Claude Code", prompt)
             self.assertIn("Berlin, Germany", prompt)
+            self.assertNotIn("I still do", prompt)
+            self.assertNotIn("about 20%", prompt)
+
+    def test_present_range_and_withdrawn_claims_are_corrected(self):
+        fixed = si.correct_current_facts(
+            "I worked at NRG from March 2022 - present. I was in the core AI team there. "
+            "It cut routine work by about 20%. I handled the billing APIs.")
+        self.assertIn("March 2022 to May 2026", fixed)
+        self.assertNotIn("present", fixed)
+        self.assertNotIn("core AI team", fixed)
+        self.assertNotIn("20%", fixed)
+        self.assertIn("I handled the billing APIs.", fixed)
 
     def test_old_start_dates_are_rewritten(self):
         for old in ("I've been at NRG since July 2021.", "ongoing work since mid-2021.",
@@ -825,17 +838,17 @@ class CurrentFactsTestCase(unittest.TestCase):
             self.assertIn("2022", fixed)
 
     def test_title_disclaimer_sentence_is_dropped(self):
-        text = ("I lead AI adoption in my area. I have no formal AI-leadership title "
-                "there. It cut routine work time by about 20%.")
+        text = ("I used AI tools in my area. I have no formal AI-leadership title "
+                "there. I shared what worked with the team.")
         fixed = si.correct_current_facts(text)
         self.assertNotIn("formal", fixed)
-        self.assertIn("about 20%", fixed)
+        self.assertIn("I shared what worked with the team.", fixed)
 
     def test_answered_text_goes_through_the_facts_gate(self):
         strong = [dict(make_corpus().chunks[0], score=0.81)]
-        model = fake_model("Yes, I'm still at NRG, since July 2021, through Remote.")
+        model = fake_model("I worked on NRG from July 2021 through Remote, and I mostly did backend work.")
         with mock.patch.object(si, "retrieve", return_value=strong):
-            out = si.answer("are you still working at NRG", make_corpus(), create_fn=model)
+            out = si.answer("when did you start on NRG", make_corpus(), create_fn=model)
         self.assertEqual("answered", out["outcome"])
         self.assertNotIn("2021", out["answer"])
         self.assertIn("March 2022", out["answer"])

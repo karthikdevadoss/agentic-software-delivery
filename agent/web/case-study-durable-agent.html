@@ -143,12 +143,12 @@
   <p>A demo never meets this. A delivery pipeline meets it constantly.</p>
 
   <h2>The design decision</h2>
-  <p>I built the workflow as an explicit state machine on LangGraph, with every transition checkpointed into PostgreSQL, and the human approval modelled as an interrupt rather than a blocking prompt. The part that took the real thinking was idempotency: on resume, how does the process know whether it already performed its side effect?</p>
+  <p>The workflow is an explicit state machine on LangGraph, with every transition checkpointed into PostgreSQL, and the human approval modelled as an interrupt rather than a blocking prompt. The part that took the real thinking was idempotency: on resume, how does the process know whether it already performed its side effect?</p>
   <p class="pull">The answer could not be “look at a flag we wrote”, because the crash can land between doing the work and recording that we did it. It had to be derivable from the work itself.</p>
   <p>So the workspace path is a pure function of the workflow id, and the commit carries the approval's binding hash in its subject line. On resume, the process reads the real git history and asks whether that commit is already its own. That is a question the filesystem can answer truthfully no matter when the process died.</p>
 
-  <h2>How I proved it</h2>
-  <p>I wrote a drill that starts the real workflow in a child process and kills it — actually kills it, at a marker placed after the git commit and before the checkpoint. A fresh process then resumes and has to reach the right conclusion. Twenty-two assertions across four scenarios: killed after the commit, killed at a node boundary, interrupted before approval, and a deliberately corrupted checkpoint row.</p>
+  <h2>How it was proved</h2>
+  <p>A drill starts the real workflow in a child process and kills it — actually kills it, at a marker placed after the git commit and before the checkpoint. A fresh process then resumes and has to reach the right conclusion. Twenty-two assertions across four scenarios: killed after the commit, killed at a node boundary, interrupted before approval, and a deliberately corrupted checkpoint row.</p>
   <p>Three real defects came out of that drill, and none of them would have been found by unit tests alone:</p>
   <div class="kv">
     <div><dt>Workspace identity</dt><dd>The workspace path was not derivable after a mid-node kill, so a resumed process could not find its own work. It became a pure function of the workflow id.</dd></div>
@@ -171,7 +171,7 @@
 
   <div class="caveat">
     <strong>Honest limits</strong>
-    This is my own platform, which I built and operate. It is not an employer production system, and the traffic on it is mine. Three limits are worth stating plainly:
+    This is my own platform, built substantially with Claude Code under my direction, and I operate it. It is not an employer production system, and the traffic on it is mine. Three limits are worth stating plainly:
     <ul>
       <li>The crash drill's kills were performed locally. On the production host, what has been demonstrated is a restart <em>while the workflow was waiting for approval</em> — not a kill in the middle of the pipeline, because the pipeline completes in about five seconds and there is no pause hook there.</li>
       <li>On an ephemeral filesystem, a workspace lost with the container makes the apply step fail safely rather than resume, because no durable remote is configured for the branch.</li>

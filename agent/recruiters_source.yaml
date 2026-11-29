@@ -23,18 +23,15 @@
 
 profile:
   name: Karthikeyan Devadoss
-  headline: Senior AI Platform Engineer
+  headline: "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI"
   location: Berlin, Germany
   work_mode: Remote-first
   languages: English (working language); German A1–A2
   education: B.E. Computer Science, Madras University
   nrg: >-
-    Since March 2022 I have worked for NRG Energy through Remote, my employer;
-    NRG is the client. Since early 2026 I have been one of a handful of
-    engineers in the initial core AI team at NRG, designing and building AI
-    solutions hands-on alongside senior backend work. Since January 2026 I
-    have led AI adoption in my area, cutting routine work time by about 20%.
-    The platform on this page is my own system, separate from NRG.
+    From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy's retail platform, a client assignment through my employer, Remote. In early 2026 I started using AI tools in my daily work there and shared what worked with my team.
+    The platform on this page is my own engineering project, built substantially
+    with Claude Code under rules I set, and separate from NRG.
   facts_source: Confirmed by me on 2026-10-06 (degree, languages, NRG AI team role) and 2026-10-21 (headline, work mode, NRG dates and wording, AI adoption); name, Berlin and the NRG separation also appear on the live home page.
   links:
     - {label: GitHub, url: "https://github.com/karthikdevadoss"}

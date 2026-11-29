@@ -372,21 +372,27 @@ questions -- for a multi-employer answer, two to three sentences per employer.
 No bullet lists, no headings, no markdown. Plain sentences, the way you would
 actually say it in a room."""
 
-# Owner-confirmed current facts (2026-10-21). They sit in front of the model on
+# Owner-confirmed current facts (2026-10-21; corrected 2026-11-29: the NRG client
+# assignment ended in May 2026, and the AI-team and productivity claims were
+# withdrawn as unsupported). They sit in front of the model on
 # EVERY generate, with or without a career map, and they win over any excerpt:
 # the private corpus was built earlier and still carries an older NRG start
 # date and an older way of describing the AI work, which production answers
 # repeated. correct_current_facts() below is the deterministic backstop.
 CURRENT_FACTS = """CURRENT FACTS -- these override anything in the excerpts or the summary
-- My employer is Remote, and NRG Energy is the client I work for through
-  Remote. I have worked on NRG since March 2022, and I still do.
-- Since early 2026 I have been one of a handful of engineers in the initial
-  core AI team at NRG.
-- Since January 2026 I have led AI adoption in my area, which cut the time
-  spent on routine work by about 20%.
+- My employer is Remote. From March 2022 to May 2026 I worked as a Senior
+  Backend Developer on NRG Energy's retail platform, a client assignment
+  through Remote. That assignment has ended; do not say I still work on NRG.
+- In early 2026 I started using AI tools in my daily work at NRG and shared
+  what worked with my team. Do not claim a core AI team, an AI leadership role,
+  or any productivity figure.
+- The AI platform on my site is my own engineering project, built substantially
+  with Claude Code (an AI coding agent) under rules I set. Never say I wrote it
+  alone.
+- Do not mention side projects or startups.
 - I live in Berlin, Germany.
-Never give any other start date for NRG. Never describe my AI role in terms of
-a title I do or do not hold; describe the work."""
+Never give any other dates for NRG. Never describe my AI role in terms of a
+title I do or do not hold; describe the work."""
 
 # JavaScript / front-end questions. The private books are about backend work
 # at three employers, so a front-end question scored under the grounding
@@ -1209,7 +1215,12 @@ _OLD_NRG_START = re.compile(
     r"\b(since|from|starting in|in)\s+(mid[\s-]?2021|(early|late)\s+2021|"
     r"(january|february|march|april|may|june|july|august|september|october|"
     r"november|december)\s+2021|2021)\b", re.I)
-_OLD_NRG_RANGE = re.compile(r"\b2021\s*(-|–|—|to)\s*(present|now|today)\b", re.I)
+_OLD_NRG_RANGE = re.compile(r"\b(?:(?:march|mar)\s+)?(?:2021|2022)\s*(-|–|—|to)\s*(present|now|today)\b", re.I)
+# Claims withdrawn on 2026-11-29 as unsupported: any sentence carrying one is
+# dropped, whatever an older excerpt says.
+_WITHDRAWN_SENTENCE = re.compile(
+    r"[^.!?]*(\b(core\s+ai\s+team|led\s+ai\s+adoption|ai\s+transformation\s+lead|"
+    r"co-?founder|15\s+to\s+10|salespeople)\b|\b20\s*%)[^.!?]*[.!?]", re.I)
 _TITLE_SENTENCE = re.compile(
     r"[^.!?]*\bformal\s+(ai[\s-]+)?(leadership\s+)?title\b[^.!?]*[.!?]\s*", re.I)
 
@@ -1217,8 +1228,9 @@ _TITLE_SENTENCE = re.compile(
 def correct_current_facts(text: str) -> str:
     text = _OLD_NRG_START.sub(lambda m: f"{m.group(1)} March 2022"
                               if m.group(1).lower() != "in" else "in March 2022", text)
-    text = _OLD_NRG_RANGE.sub("2022 to now", text)
+    text = _OLD_NRG_RANGE.sub("March 2022 to May 2026", text)
     text = _TITLE_SENTENCE.sub("", text)
+    text = _WITHDRAWN_SENTENCE.sub("", text)
     return text.strip()
 
 

@@ -149,7 +149,7 @@ const CATEGORY_LABELS = {
   product_development: "Product development \u2014 building this platform",
   portfolio_demo: "Portfolio demo \u2014 recruiter-facing walkthroughs",
   trainer_demo: "Trainer demo \u2014 live teaching sessions",
-  yogacrm_pilot: "YogaCRM pilot \u2014 a real external pilot",
+  external_pilot: "External pilot \u2014 none yet",
   customer_production: "Customer production \u2014 paid customer traffic",
 };
 

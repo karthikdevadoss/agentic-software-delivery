@@ -52,16 +52,17 @@ class InterviewerPageTestCase(unittest.TestCase):
         self.assertIn('data-surface="interviewer"', HTML)
 
     def test_role_framing(self):
-        self.assertIn('<p class="iv-role">Senior AI Platform Engineer</p>', HTML)
+        self.assertIn('<p class="iv-role">Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI</p>', HTML)
         self.assertNotIn("Junior AI Architect", HTML)
         self.assertRegex(HTML, r"(?i)technical interviewer")
 
     def test_nrg_facts(self):
         compact = " ".join(HTML.split())
-        for phrase in ("Since March 2022 I have worked for NRG Energy through Remote, my employer",
-                       "one of a handful of engineers in the initial core AI team at NRG",
-                       "cutting routine work time by about 20%"):
+        for phrase in ("From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy", "through my employer, Remote",
+                       "built substantially with Claude Code"):
             self.assertIn(phrase, compact)
+        for removed in ("core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
+            self.assertNotIn(removed, compact)
 
     def test_workbench_card_says_a_person_approves_first(self):
         compact = " ".join(HTML.split())
