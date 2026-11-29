@@ -118,6 +118,14 @@ Live: https://agentic.karthikdevadoss.com (Kraken page: `/kraken`).
      - (b) "Reset demo" restores `agent/demo_baseline/index.html` (15 Sep), which predates the 29 Sep Customer App page. Pressing reset would undo those changes. Decide whether the baseline should be refreshed from the current page.
      - (c) GitHub settings: the repo About box, pinning the repo, and verifying the commit email.
 
+12. **29 Nov.**
+   - The owner set a new project token from agentic-delivery-customer-app as `RAILWAY_TOKEN` on agentic-platform-backend. The old token was invalid.
+   - Workbench deploys work again: run `trainer-77253c05` completed end to end ($0, no model calls). The live footer reads "Changes ship only after a person approves them", and it is now the featured verified run, replacing "saravanan".
+   - The Reset demo baseline was refreshed (#89).
+   - The /kraken walkthrough was re-recorded from the live site and shows the new run; it is now 46 s.
+   - Item 11 (a) and (b) are resolved. (c) GitHub settings is still owner-only.
+   - **To do before Kraken round 2:** run the Standing Interview acceptance check once, with a hard spending cap of USD 1.50 set in the gateway budget. The owner approved this on 29 Nov and chose to run it shortly before round 2, so the result is fresh. If it fails, fix simple wrong answers; otherwise switch the page to owner-only and say why. The CV names the Standing Interview, which is why it stays public.
+
 Avoid before the interview: hosted MCP gateway, Notion/Slack connectors,
 Kubernetes, site-wide restyle.
 
