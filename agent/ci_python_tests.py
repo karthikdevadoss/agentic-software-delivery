@@ -90,6 +90,7 @@ HERMETIC_MODULES = [
     "test_inspect_injection_task",  # injection red team as an Inspect AI task, mock model, matches own runner (2026-11-28)
     "test_ai_radar",  # /ai-radar: every claim backed by a real file; versions computed; weekly report (2026-11-28)
     "test_build_story",  # /build-story: computed figures, labelled sources, real links (2026-11-28)
+    "test_platform_map_check",  # platform map freshness: routes, packages and named paths (2026-11-29)
     "test_gateway_teams",  # per-team keys and budgets: isolation, 20-thread race, hashed keys, HTTP (2026-11-29)
     "test_kraken_page",  # unlisted /kraken AI Foundations map: verbatim quotes, wired links, real source files (2026-11-26)
     "test_public_clarity",  # Evals in nav (removals stay out) + Standing Interview AI label (2026-11-26)

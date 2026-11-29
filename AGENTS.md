@@ -11,6 +11,10 @@ Gemini, Cursor and others). The same rules apply whichever model is working.
    is committed **and pushed** before you stop. A local commit is not saved.
    The owner switches between AI systems, so the next agent must be able to
    continue from git alone, without the owner repeating anything.
+   **To learn the platform** (for teaching, review or planning), read
+   `docs/context/PROJECT_CONTEXT_INDEX.md` first: every capability with what,
+   why, vocabulary, code, tests, live state and limits. A change that adds or
+   changes a capability updates that file in the same pull request; CI checks it.
 3. **Keep the AI radar current; no reminder needed.** A weekly GitHub Action
    (`.github/workflows/ai-radar.yml`) checks the tools this platform uses
    against their latest releases, at zero model cost. When it opens or updates
