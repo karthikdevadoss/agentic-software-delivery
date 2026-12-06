@@ -1,4 +1,4 @@
-anthropic>=2.14.0   # 2026-11-28: production was on 2.13.0; raised so a rebuild installs the current SDK (see /ai-radar)
+anthropic>=2.16.0   # 2026-11-28: production was on 2.13.0; raised so a rebuild installs the current SDK (see /ai-radar)
 # Sprint 13 / BL-093: durable software-change workflow (agent/durable_workflow.py)
 langgraph>=1.2,<2
 python-dotenv
