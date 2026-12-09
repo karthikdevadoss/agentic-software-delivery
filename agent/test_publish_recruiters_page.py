@@ -273,8 +273,11 @@ class RecruitersPageArtifactTestCase(unittest.TestCase):
             self.assertNotIn("fonts.googleapis", (WEB / path).read_text(encoding="utf-8"))
 
     def test_page_is_in_the_top_nav_as_for_recruiters(self):
-        # Automation Sprint 4: the Owner approved the nav entry.
-        self.assertIn('{ href: "/recruiters", label: "For Recruiters" }', (WEB / "nav.js").read_text(encoding="utf-8"))
+        # Automation Sprint 4 added the nav entry; the 2026-12-09 Owner brief
+        # (Interview Readiness cleanup, section 2) took it out of the primary
+        # navigation. The page itself stays served by direct link.
+        self.assertNotIn('href: "/recruiters"', (WEB / "nav.js").read_text(encoding="utf-8"))
+        self.assertTrue((WEB / "recruiters.html").is_file(), "the page stays reachable by direct link")
 
     def test_no_placeholder_or_dead_link_markers(self):
         for path in ("recruiters.html", "recruiters.js"):

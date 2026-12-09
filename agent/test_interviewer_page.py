@@ -38,12 +38,12 @@ class InterviewerPageTestCase(unittest.TestCase):
         self.assertIn('WEB_DIR / "interviewer.html"', SERVER)
 
     def test_nav_entry(self):
-        self.assertIn('{ href: "/interviewer", label: "Interviewer Brief" }', NAV)
-        # Near recruiters; recruiters unchanged.
-        self.assertIn('{ href: "/recruiters", label: "For Recruiters" }', NAV)
-        rec_i = NAV.index('{ href: "/recruiters"')
-        iv_i = NAV.index('{ href: "/interviewer"')
-        self.assertLess(rec_i, iv_i, "Interviewer Brief should sit after For Recruiters")
+        # 2026-12-09 Owner brief (Interview Readiness cleanup, section 2): the
+        # primary navigation no longer lists Interviewer Brief or For
+        # Recruiters. Both pages stay served by direct link (no route removed).
+        self.assertNotIn('href: "/interviewer"', NAV)
+        self.assertNotIn('href: "/recruiters"', NAV)
+        self.assertTrue((WEB / "interviewer.html").is_file(), "the page stays reachable by direct link")
 
     def test_page_uses_canonical_nav(self):
         self.assertIn('<script src="/nav.js">', HTML)

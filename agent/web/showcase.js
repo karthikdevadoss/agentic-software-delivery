@@ -12,6 +12,16 @@ function statusClass(status) {
   return "sc-status-" + String(status || "").toLowerCase();
 }
 
+// 2026-12-09 Owner brief (section 5): every capability on this page belongs to
+// the personal platform, so a deployed one reads "Live personal platform"
+// rather than a generic production badge. Display wording only -- the
+// production_state value and its CSS class are unchanged.
+const STATUS_LABELS = { PRODUCTION_ACTIVE: "Live personal platform" };
+
+function statusLabel(status) {
+  return STATUS_LABELS[status] || String(status || "").replace(/_/g, " ");
+}
+
 function el(tag, className, html) {
   const e = document.createElement(tag);
   if (className) e.className = className;
@@ -80,7 +90,7 @@ function renderRequirementMap(main, showcase) {
     const right = el("div");
     right.appendChild(el("div", "sc-req-arrow", "EVIDENCE"));
     const capName = el("span", "sc-cap-name", cap.display_name);
-    const pill = el("span", "sc-status-pill " + statusClass(cap.production_state), (cap.production_state || "").replace(/_/g, " "));
+    const pill = el("span", "sc-status-pill " + statusClass(cap.production_state), statusLabel(cap.production_state));
     const nameLine = el("div");
     nameLine.appendChild(capName);
     nameLine.appendChild(pill);

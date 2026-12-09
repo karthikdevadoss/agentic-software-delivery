@@ -102,7 +102,7 @@ function renderEfficiencySummary(d) {
   // real and worth keeping, so it moved into the sentence below it, where a
   // sentence belongs.
   return section("Workbench Delivery Efficiency", `
-    <p class="hint" style="margin-top:0;">Real, ledger-backed ratios for Workbench pipeline runs — never estimated, never fabricated. A failed run, or one that turned out to need no change, still costs real money and is still counted here. These are the Workbench pipeline runs only — does NOT include Claude Code development-session cost (tracked separately further down this page).</p>
+    <p class="hint" style="margin-top:0;">Ledger-backed ratios for Workbench pipeline runs, with costs calculated from recorded token usage — never fabricated. A failed run, or one that turned out to need no change, still incurs cost and is still counted here. These are the Workbench pipeline runs only — does NOT include Claude Code development-session cost (tracked separately further down this page).</p>
     ${provenance(e.canonical_source)}
     ${tilesHtml}
     <p class="hint" style="margin-top:1.2rem;">Recent windows:</p>
@@ -221,7 +221,7 @@ function renderDevSessionCostSummary(d) {
     </div>`;
   };
   return section("Claude Code Development Cost (building this platform — separate from Workbench above)", `
-    <p class="hint" style="margin-top:0;">Real cost of Claude Code development sessions (writing/debugging this platform's own code), computed from real captured tokens via the same versioned pricing table every other cost figure on this site uses. Entirely separate from Workbench pipeline-run cost above — the two are never combined into one number.</p>
+    <p class="hint" style="margin-top:0;">Calculated cost of Claude Code development sessions (writing/debugging this platform's own code), computed from captured token usage via the same versioned pricing table every other cost figure on this site uses. Entirely separate from Workbench pipeline-run cost above — the two are never combined into one number.</p>
     ${provenance(dc.canonical_source)}
     <div class="econ-grid">
       ${windowCard(`Today (${dc.display_timezone})`, dc.today)}

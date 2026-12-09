@@ -97,10 +97,21 @@ class ForbiddenClaimTestCase(unittest.TestCase):
             html = _drop_block(html, cls)
         return _visible_text(html).lower()
 
+    # 2026-12-09 Owner brief (Interview Readiness cleanup, section 3): the one
+    # years-of-experience figure the Owner approved for the home page. It is
+    # removed from the scan surface only as this exact sentence, so any other
+    # years figure anywhere on the page still fails.
+    APPROVED_HOME_INTRO = (
+        "i am a software engineer with around 10 years of experience building "
+        "enterprise backend systems using java, spring boot and aws.")
+
     def test_home_page_makes_no_forbidden_positive_claim(self):
         # Since 2026-10-21 the scope block states what runs in positive terms,
         # so nothing on the home page is excluded from this scan any more.
         surface = self._claim_surface(HOME)
+        self.assertEqual(surface.count(self.APPROVED_HOME_INTRO), 1,
+                         "the approved professional introduction must appear exactly once")
+        surface = surface.replace(self.APPROVED_HOME_INTRO, " ")
         for name, pattern in FORBIDDEN_CLAIMS:
             with self.subTest(claim=name):
                 m = re.search(pattern, surface, re.I)
@@ -283,14 +294,25 @@ class HomePageStructureTestCase(unittest.TestCase):
         self.assertEqual(len(cards), 3,
                          f"the release contract specifies exactly three proof cards, found {len(cards)}")
 
-    def test_exactly_six_evidence_rows(self):
+    def test_exactly_seven_evidence_rows(self):
+        # 2026-12-09 Owner brief (section 5): seven capability cards -- approval,
+        # durable workflow, evals, MCP, gateway, semantic retrieval, observability.
         rows = re.findall(r'<div class="erow">', self.html)
-        self.assertEqual(len(rows), 6,
-                         f"the release contract specifies exactly six evidence rows, found {len(rows)}")
+        self.assertEqual(len(rows), 7,
+                         f"the Owner brief specifies exactly seven capability cards, found {len(rows)}")
+
+    def test_evidence_statuses_use_only_the_approved_labels(self):
+        statuses = re.findall(r'<p class="estat">([^<]*)</p>', self.html)
+        approved = {"Live personal platform", "Implemented and tested locally",
+                    "Checked in CI", "Experimental / optional integration"}
+        self.assertEqual(len(statuses), 7)
+        for st in statuses:
+            with self.subTest(status=st):
+                self.assertIn(st, approved)
 
     def test_every_evidence_row_has_a_status_and_a_link(self):
         blocks = re.findall(r'<div class="erow">(.*?)</div>\s*</div>', self.html, re.DOTALL)
-        self.assertEqual(len(blocks), 6)
+        self.assertEqual(len(blocks), 7)
         for i, block in enumerate(blocks, 1):
             with self.subTest(row=i):
                 self.assertRegex(block, r'<p class="estat">\s*\S',

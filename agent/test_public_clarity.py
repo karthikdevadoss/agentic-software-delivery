@@ -27,8 +27,11 @@ class PublicClarityTests(unittest.TestCase):
         self.assertIn('{ href: "/eval", label: "Evals" }', NAV)
 
     def test_earlier_owner_removals_stay_out_of_nav(self):
+        # 2026-12-09 Owner brief: Usage (under "Usage & Cost") and Standing
+        # Interview (under "More", gated) are back in the navigation; the
+        # remaining earlier removals stay out.
         hrefs = _nav_hrefs()
-        for removed in ("/usage", "/standing-interview", "/dashboard", "/kraken"):
+        for removed in ("/dashboard", "/kraken", "/learn", "/jd-match", "/control-plane", "/applications"):
             self.assertNotIn(removed, hrefs)
 
     def test_standing_interview_says_it_is_an_ai(self):
