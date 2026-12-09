@@ -38,12 +38,9 @@ class InterviewerPageTestCase(unittest.TestCase):
         self.assertIn('WEB_DIR / "interviewer.html"', SERVER)
 
     def test_nav_entry(self):
-        self.assertIn('{ href: "/interviewer", label: "Interviewer Brief" }', NAV)
-        # Near recruiters; recruiters unchanged.
-        self.assertIn('{ href: "/recruiters", label: "For Recruiters" }', NAV)
-        rec_i = NAV.index('{ href: "/recruiters"')
-        iv_i = NAV.index('{ href: "/interviewer"')
-        self.assertLess(rec_i, iv_i, "Interviewer Brief should sit after For Recruiters")
+        # 2026-12-09 (Owner-specified nav): the brief left the top nav; the route
+        # stays served for CV links (test_route_is_wired).
+        self.assertNotIn('href: "/interviewer"', NAV)
 
     def test_page_uses_canonical_nav(self):
         self.assertIn('<script src="/nav.js">', HTML)
@@ -52,16 +49,15 @@ class InterviewerPageTestCase(unittest.TestCase):
         self.assertIn('data-surface="interviewer"', HTML)
 
     def test_role_framing(self):
-        self.assertIn('<p class="iv-role">Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI</p>', HTML)
+        self.assertIn('<p class="iv-role">Software Engineer | Enterprise Backend &amp; Applied AI</p>', HTML)
         self.assertNotIn("Junior AI Architect", HTML)
         self.assertRegex(HTML, r"(?i)technical interviewer")
 
     def test_nrg_facts(self):
         compact = " ".join(HTML.split())
-        for phrase in ("From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy", "through my employer, Remote",
-                       "built substantially with Claude Code"):
+        for phrase in ("I worked as a Senior Backend Developer on NRG Energy's retail platform, beginning in March 2022, through my employer Remote GmbH", "My active client assignment has ended, while my employment is scheduled to end on 31 December 2026", "exposure to an AI-assisted defect triage use case", "Claude Code performs much of the implementation under my direction"):
             self.assertIn(phrase, compact)
-        for removed in ("core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
+        for removed in ("May 2026", "core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
             self.assertNotIn(removed, compact)
 
     def test_workbench_card_says_a_person_approves_first(self):

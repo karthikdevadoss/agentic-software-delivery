@@ -28,76 +28,49 @@ function assertDeepEqual(actual, expected, msg) {
 const NAV_PATH = path.join(__dirname, "web", "nav.js");
 const nav = require(NAV_PATH);
 
-// ---- 1. The canonical set is exactly the 8 intended destinations -----
+// ---- 1. The canonical structure is exactly the Owner-specified one -----
+// 2026-12-09 (Owner-specified presentation cleanup): seven top-level entries
+// in this order; "Usage & Cost" and "More" are groups.
 
-const EXPECTED_DESTINATIONS = [
-  { href: "/", label: "Home" },
+const EXPECTED_TOP_LEVEL = ["Overview", "Workbench", "Incident Triage", "Ask Codebase",
+  "Evals", "Usage & Cost", "More"];
+assertDeepEqual(nav.CANONICAL_NAV_DESTINATIONS.map((d) => d.label), EXPECTED_TOP_LEVEL,
+  "top-level navigation is exactly the specified seven entries, in order");
+const EXPECTED_LINKS = [
+  { href: "/", label: "Overview" },
   { href: "/workbench", label: "Workbench" },
-  { href: "/triage", label: "Triage" },
+  { href: "/triage", label: "Incident Triage" },
   { href: "/ask-codebase", label: "Ask Codebase" },
-  // 2026-11-26: Evals joined the public nav (Owner go-ahead in session).
   { href: "/eval", label: "Evals" },
-  // 2026-11-28: AI Usage Intelligence (public = demo data only).
-  { href: "/ai-usage", label: "AI Usage" },
-  { href: "/recruiters", label: "For Recruiters" },
-  { href: "/interviewer", label: "Interviewer Brief" },
+  { href: "/usage", label: "Usage" },
+  { href: "/ai-usage", label: "AI Usage Intelligence" },
+  { href: "/how-i-build", label: "How I Build" },
+  { href: "/showcase/senior-java-ai-transformation", label: "Role Showcase" },
+  { href: "/standing-interview", label: "Standing Interview" },
+  { href: "/ai-radar", label: "AI Radar" },
+  { href: "/build-story", label: "Build Story" },
 ];
-const unconditional = nav.CANONICAL_NAV_DESTINATIONS.filter((d) => !d.requiresEndpoint);
-assertDeepEqual(unconditional, EXPECTED_DESTINATIONS,
-  "canonical unconditional nav destination set must be exactly the intended public engineering surfaces");
-// 2026-10-21 Owner decision: Standing Interview left the public nav (remains
-// reachable by direct URL), so no gated entry remains in CANONICAL_NAV_DESTINATIONS.
-const gated = nav.CANONICAL_NAV_DESTINATIONS.filter((d) => d.requiresEndpoint);
-assertDeepEqual(gated, [],
-  "Standing Interview left public nav (2026-10-21); no gated destination should appear");
-assert(
-  !nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === "/standing-interview"),
-  "/standing-interview must NOT be in public navigation (2026-10-21 Owner decision)"
-);
+assertDeepEqual(nav.flattenNav().map((d) => ({ href: d.href, label: d.label })), EXPECTED_LINKS,
+  "every nav link, groups expanded, is exactly the specified set in order");
+const group = (label) => nav.CANONICAL_NAV_DESTINATIONS.find((d) => d.label === label);
+assertDeepEqual(group("Usage & Cost").children.map((d) => d.href), ["/usage", "/ai-usage"],
+  "Usage & Cost holds Usage and AI Usage Intelligence");
+assertDeepEqual(group("More").children.map((d) => d.label),
+  ["How I Build", "Role Showcase", "Standing Interview", "AI Radar", "Build Story"],
+  "More holds the five specified pages");
+// BL-079: Standing Interview keeps its corpus gate; nothing else is gated.
+assertDeepEqual(nav.flattenNav().filter((d) => d.requiresEndpoint).map((d) => d.href),
+  ["/standing-interview"], "only Standing Interview is gated on its corpus endpoint");
 
-// Automation Sprint 4 (Owner decision, 2026-10-06): Showcase and Usage left
-// the public nav (their routes stay reachable by direct link) and "For
-// Recruiters" joined it. The earlier "Showcase must be present" guard pinned a
-// 2026-09 defect (Showcase missing from SOME pages); the consistency half of
-// that guard survives in nav-consistency.spec.js, which checks every page
-// renders the same set.
-for (const removed of ["/showcase/senior-java-ai-transformation", "/usage"]) {
-  assert(!nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === removed),
-    `${removed} must NOT be in public navigation (Automation Sprint 4 Owner decision)`);
+// Owner-only and internal pages never appear in public navigation. Their
+// routes keep their own server-side gates; this only guards the nav.
+for (const forbidden of ["/learn", "/jd-match", "/dashboard", "/control-plane", "/applications",
+                         "/recruiters", "/interviewer", "/kraken"]) {
+  assert(!nav.flattenNav().some((d) => d.href === forbidden || d.href.startsWith(forbidden + "/")),
+    `${forbidden} must NOT be in public navigation`);
 }
-assert(
-  nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === "/recruiters" && d.label === "For Recruiters"),
-  "For Recruiters must be a canonical destination (Automation Sprint 4 Owner decision)"
-);
-
-assert(
-  nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === "/interviewer" && d.label === "Interviewer Brief"),
-  "Interviewer Brief must be a canonical destination (Automation Sprint 14 Owner decision)"
-);
-
-// Ask the Codebase must genuinely be present -- real production defect
-// found 2026-09-18: the page exists and works at /ask-codebase but was
-// never added to this canonical list, so it was reachable only by typing
-// the URL directly, invisible from every other page's nav (including its
-// own -- ask-codebase.html includes nav.js too).
-assert(
-  nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === "/ask-codebase" && d.label === "Ask Codebase"),
-  "Ask the Codebase must be a real canonical destination (real production defect: existed but was unreachable from any nav)"
-);
-
-// No Showcase entry at all now (it used to be "exactly one, no duplicates").
-const showcaseEntries = nav.CANONICAL_NAV_DESTINATIONS.filter((d) => d.href.startsWith("/showcase"));
-assert(showcaseEntries.length === 0, "no Showcase entry in the public nav (Automation Sprint 4)");
-
-// Sprint 14 (Owner decision): Learn, JD Match and Dashboard must NOT appear in
-// public navigation. Learn and JD Match 404 publicly; Dashboard is
-// de-emphasized and reachable as a deep link from Usage.
-for (const forbidden of ["/learn", "/jd-match", "/dashboard"]) {
-  assert(!nav.CANONICAL_NAV_DESTINATIONS.some((d) => d.href === forbidden || d.href.startsWith(forbidden + "/")),
-    `${forbidden} must NOT be in public navigation (Sprint 14 Owner decision)`);
-}
-assert(nav.CANONICAL_NAV_DESTINATIONS[0].href === "/" && nav.CANONICAL_NAV_DESTINATIONS[0].label === "Home",
-  "Home leads the canonical navigation");
+assert(nav.CANONICAL_NAV_DESTINATIONS[0].href === "/" && nav.CANONICAL_NAV_DESTINATIONS[0].label === "Overview",
+  "Overview leads the canonical navigation");
 
 // ---- 2. Current-page detection ----------------------------------------
 
@@ -117,6 +90,7 @@ assert(
   "Role Showcase is current on its own real page"
 );
 assert(nav._isCurrentPage("/dashboard", "/workbench") === false, "/dashboard is NOT current on /workbench");
+assert(nav._isCurrentPage("/usage", "/usage/session/abc") === true, "Usage stays current on a session detail page");
 
 // ---- 2b. AEQ-027: Learn is hidden on Workbench/Dashboard/Usage only,
 //          honoring the real Owner instruction (2026-09-13) that
@@ -127,7 +101,7 @@ assert(nav._isCurrentPage("/dashboard", "/workbench") === false, "/dashboard is 
 // Sprint 14: no destination uses hiddenOn any more (Learn left public nav),
 // but the MECHANISM is still asserted -- dropping these assertions with the
 // last user would silently delete a real per-page exclusion capability.
-assert(nav.CANONICAL_NAV_DESTINATIONS.every((d) => !d.hiddenOn),
+assert(nav.flattenNav().every((d) => !d.hiddenOn),
   "no canonical destination currently needs hiddenOn (Learn left public nav in Sprint 14)");
 for (const hiddenPath of ["/workbench", "/usage"]) {
   assert(nav._isHiddenOnPage(["/workbench", "/usage"], hiddenPath) === true,
@@ -153,6 +127,8 @@ const PAGES_THAT_MUST_USE_CANONICAL_NAV = [
   "workbench.html", "dashboard.html", "usage.html", "learn.html",
   "triage.html", "triage-b.html", "triage-c.html", "triage-evidence.html",
   "showcase.html", "recruiters.html", "eval.html", "ask-codebase.html",
+  "how-i-build.html", "ai-usage.html", "ai-radar.html", "build-story.html",
+  "standing-interview.html", "kraken.html",
 ];
 
 for (const filename of PAGES_THAT_MUST_USE_CANONICAL_NAV) {
@@ -174,7 +150,7 @@ for (const filename of PAGES_THAT_MUST_USE_CANONICAL_NAV) {
 //         the canonical list and prove this exact test suite fails ----
 
 (function proveRegressionDetectsTheRealDefect() {
-  const mutated = nav.CANONICAL_NAV_DESTINATIONS.filter((d) => d.label !== "Showcase");
+  const mutated = nav.flattenNav().filter((d) => d.label !== "Role Showcase");
   const stillHasShowcase = mutated.some((d) => d.label === "Role Showcase");
   assert(stillHasShowcase === false, "sanity: the mutated list genuinely lacks Role Showcase");
   // This mirrors exactly what assertion #1 above would report if

@@ -171,7 +171,7 @@
 
   <div class="caveat">
     <strong>Honest limits</strong>
-    This is my own platform, built substantially with Claude Code under my direction, and I operate it. It is not an employer production system, and the traffic on it is mine. Three limits are worth stating plainly:
+    This is my personal project; Claude Code performs much of the implementation under my direction, and I operate it. It is not an employer production system, and the traffic on it is mine. Three limits are worth stating plainly:
     <ul>
       <li>The crash drill's kills were performed locally. On the production host, what has been demonstrated is a restart <em>while the workflow was waiting for approval</em> — not a kill in the middle of the pipeline, because the pipeline completes in about five seconds and there is no pause hook there.</li>
       <li>On an ephemeral filesystem, a workspace lost with the container makes the apply step fail safely rather than resume, because no durable remote is configured for the branch.</li>

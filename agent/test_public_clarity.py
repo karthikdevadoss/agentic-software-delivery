@@ -28,7 +28,9 @@ class PublicClarityTests(unittest.TestCase):
 
     def test_earlier_owner_removals_stay_out_of_nav(self):
         hrefs = _nav_hrefs()
-        for removed in ("/usage", "/standing-interview", "/dashboard", "/kraken"):
+        # 2026-12-09 Owner-specified nav: Usage and Standing Interview are back
+        # (under "Usage & Cost" and "More"); these stay out.
+        for removed in ("/dashboard", "/kraken", "/control-plane", "/applications"):
             self.assertNotIn(removed, hrefs)
 
     def test_standing_interview_says_it_is_an_ai(self):

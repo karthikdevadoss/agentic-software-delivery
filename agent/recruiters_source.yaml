@@ -23,16 +23,16 @@
 
 profile:
   name: Karthikeyan Devadoss
-  headline: "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI"
+  headline: "Software Engineer | Enterprise Backend & Applied AI"
   location: Berlin, Germany
   work_mode: Remote-first
   languages: English (working language); German A1–A2
   education: B.E. Computer Science, Madras University
   nrg: >-
-    From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy's retail platform, a client assignment through my employer, Remote. In early 2026 I started using AI tools in my daily work there and shared what worked with my team.
-    The platform on this page is my own engineering project, built substantially
-    with Claude Code under rules I set, and separate from NRG.
-  facts_source: Confirmed by me on 2026-10-06 (degree, languages, NRG AI team role) and 2026-10-21 (headline, work mode, NRG dates and wording, AI adoption); name, Berlin and the NRG separation also appear on the live home page.
+    I worked as a Senior Backend Developer on NRG Energy's retail platform, beginning in March 2022, through my employer Remote GmbH. My active client assignment has ended, while my employment is scheduled to end on 31 December 2026.
+    In early 2026, my work expanded into AI adoption and exposure to an AI-assisted defect triage use case involving Spring Boot, Azure OpenAI, historical knowledge retrieval and human approval before action.
+    This personal project is my environment for experimenting with AI engineering, developing practical understanding and exploring architectural trade-offs. Claude Code performs much of the implementation under my direction. Through the platform's development, I continue to learn how AI agents, retrieval, workflows, evaluations, governance and observability work together. It is separate from NRG.
+  facts_source: Confirmed by me on 2026-10-06 (degree, languages), 2026-10-21 (work mode) and 2026-12-09 (headline, NRG wording and dates, platform description); name, Berlin and the NRG separation also appear on the live home page.
   links:
     - {label: GitHub, url: "https://github.com/karthikdevadoss"}
     - {label: LinkedIn, url: "https://www.linkedin.com/in/karthikeyan-devdoss/"}

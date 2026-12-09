@@ -101,6 +101,10 @@ class ForbiddenClaimTestCase(unittest.TestCase):
         # Since 2026-10-21 the scope block states what runs in positive terms,
         # so nothing on the home page is excluded from this scan any more.
         surface = self._claim_surface(HOME)
+        # 2026-12-09: the Owner-specified introduction states "around 10 years
+        # of experience". That exact phrase is exempt; any other years figure
+        # still fails.
+        surface = surface.replace("around 10 years of experience", "")
         for name, pattern in FORBIDDEN_CLAIMS:
             with self.subTest(claim=name):
                 m = re.search(pattern, surface, re.I)
@@ -283,14 +287,26 @@ class HomePageStructureTestCase(unittest.TestCase):
         self.assertEqual(len(cards), 3,
                          f"the release contract specifies exactly three proof cards, found {len(cards)}")
 
-    def test_exactly_six_evidence_rows(self):
+    # 2026-12-09 Owner-specified capability set: seven cards (semantic
+    # retrieval joined), each carrying one of four status labels.
+    STATUS_LABELS = ("Live personal platform", "Implemented and tested locally",
+                     "Checked in CI", "Experimental / optional integration")
+
+    def test_exactly_seven_evidence_rows(self):
         rows = re.findall(r'<div class="erow">', self.html)
-        self.assertEqual(len(rows), 6,
-                         f"the release contract specifies exactly six evidence rows, found {len(rows)}")
+        self.assertEqual(len(rows), 7,
+                         f"the release contract specifies exactly seven evidence rows, found {len(rows)}")
+
+    def test_every_status_uses_the_specified_vocabulary(self):
+        stats = re.findall(r'<p class="estat">([^<]*)</p>', self.html)
+        self.assertEqual(len(stats), 7)
+        for s in stats:
+            self.assertIn(s.strip(), self.STATUS_LABELS)
+        self.assertNotIn("Running in production", self.html)
 
     def test_every_evidence_row_has_a_status_and_a_link(self):
         blocks = re.findall(r'<div class="erow">(.*?)</div>\s*</div>', self.html, re.DOTALL)
-        self.assertEqual(len(blocks), 6)
+        self.assertEqual(len(blocks), 7)
         for i, block in enumerate(blocks, 1):
             with self.subTest(row=i):
                 self.assertRegex(block, r'<p class="estat">\s*\S',

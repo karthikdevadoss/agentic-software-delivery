@@ -53,12 +53,12 @@ class KrakenPageTestCase(unittest.TestCase):
     def test_headline_and_nrg_facts_match_cv(self):
         # 2026-11-29 owner-approved corrections: NRG assignment ended May 2026; no unverified AI-team or
         # productivity claims; the platform is described as built substantially with Claude Code.
-        self.assertIn('<p class="iv-role">Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI</p>', HTML)
+        # 2026-12-09 Owner wording supersedes the 2026-11-29 one (no assignment end date).
+        self.assertIn('<p class="iv-role">Software Engineer | Enterprise Backend &amp; Applied AI</p>', HTML)
         compact = _squash(HTML)
-        for phrase in ("From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy", "through my employer, Remote",
-                       "built substantially with Claude Code", "separate from NRG"):
+        for phrase in ("I worked as a Senior Backend Developer on NRG Energy's retail platform, beginning in March 2022, through my employer Remote GmbH", "My active client assignment has ended, while my employment is scheduled to end on 31 December 2026", "exposure to an AI-assisted defect triage use case", "Claude Code performs much of the implementation under my direction", "separate from NRG"):
             self.assertIn(phrase, compact)
-        for removed in ("core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
+        for removed in ("May 2026", "At NRG our production triage", "core AI team", "about 20%", "designed and built by me", "Senior AI Platform Engineer", "led AI adoption"):
             self.assertNotIn(removed, compact)
 
     def test_all_four_areas_and_three_squads(self):

@@ -31,7 +31,8 @@ class HowIBuildPageTests(unittest.TestCase):
 
     def test_authorship_is_stated_plainly(self):
         squashed = " ".join(HTML.split())
-        self.assertIn("Most of the code on this platform is written by Claude Code", squashed)
+        # 2026-12-09 Owner wording.
+        self.assertIn("Claude Code performs much of the implementation under my direction. I use the project to develop my understanding of the underlying engineering concepts, explore trade-offs and establish appropriate validation and safety requirements. This is an ongoing learning and engineering project.", squashed)
         self.assertNotRegex(squashed, r"(?i)\bI (hand-)?wrote (all|every|the) code")
 
     def test_reviewer_really_has_no_write_tools(self):

@@ -127,7 +127,7 @@ def _non_quote_strings(node, path=""):
 # Owner-confirmed date phrases (2026-10-06, 2026-10-21) that may carry a calendar year.
 # Everything else is scanned with them removed, so a degree year, a career
 # start year or any other year still fails.
-OWNER_CONFIRMED_DATE_PHRASES = ("From March 2022 to May 2026", "in early 2026")  # owner-approved 2026-11-29
+OWNER_CONFIRMED_DATE_PHRASES = ("beginning in March 2022", "31 December 2026", "in early 2026")  # owner-approved 2026-12-09
 
 
 def _without_confirmed_dates(text):
@@ -235,16 +235,17 @@ class PublishedRecruitersDataTestCase(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertNotRegex(p[field].lower(), r"\barchitects?\b")
                 self.assertNotRegex(_without_confirmed_dates(p[field]), r"\b(19|20)\d{2}\b")
-        self.assertEqual(p["headline"], "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI")
-        self.assertIn("From March 2022 to May 2026", p["nrg"])
-        self.assertIn("built substantially", p["nrg"])
+        self.assertEqual(p["headline"], "Software Engineer | Enterprise Backend & Applied AI")
+        self.assertIn("beginning in March 2022, through my employer Remote GmbH", p["nrg"])
+        self.assertIn("Claude Code performs much of the implementation under my direction", p["nrg"])
+        self.assertNotIn("May 2026", p["nrg"])
         for removed in ("core AI team", "about 20%", "led AI adoption"):
             self.assertNotIn(removed, p["nrg"])
         self.assertNotRegex(p["education"], r"\d")
         self.assertEqual(p["education"], "B.E. Computer Science, Madras University")
         self.assertIn("German A1–A2", p["languages"])
         self.assertIn("separate from NRG", p["nrg"])
-        self.assertIn("from march 2022 to may 2026", p["nrg"].lower())
+        self.assertIn("scheduled to end on 31 december 2026", p["nrg"].lower())
         self.assertNotIn("contract", p["work_mode"].lower())
 
     def test_every_requirement_has_evidence_and_an_honest_limit_and_gaps_exist(self):
@@ -272,9 +273,11 @@ class RecruitersPageArtifactTestCase(unittest.TestCase):
         for path in ("recruiters.html", "recruiters.css"):
             self.assertNotIn("fonts.googleapis", (WEB / path).read_text(encoding="utf-8"))
 
-    def test_page_is_in_the_top_nav_as_for_recruiters(self):
-        # Automation Sprint 4: the Owner approved the nav entry.
-        self.assertIn('{ href: "/recruiters", label: "For Recruiters" }', (WEB / "nav.js").read_text(encoding="utf-8"))
+    def test_page_left_the_top_nav_but_keeps_its_route(self):
+        # 2026-12-09 Owner-specified nav: For Recruiters left the top nav; the
+        # route stays served for existing CV links.
+        self.assertNotIn('href: "/recruiters"', (WEB / "nav.js").read_text(encoding="utf-8"))
+        self.assertEqual(prp.served_routes().get("/recruiters"), "recruiters.html")
 
     def test_no_placeholder_or_dead_link_markers(self):
         for path in ("recruiters.html", "recruiters.js"):

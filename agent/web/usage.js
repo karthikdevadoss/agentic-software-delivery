@@ -221,7 +221,7 @@ function renderDevSessionCostSummary(d) {
     </div>`;
   };
   return section("Claude Code Development Cost (building this platform — separate from Workbench above)", `
-    <p class="hint" style="margin-top:0;">Real cost of Claude Code development sessions (writing/debugging this platform's own code), computed from real captured tokens via the same versioned pricing table every other cost figure on this site uses. Entirely separate from Workbench pipeline-run cost above — the two are never combined into one number.</p>
+    <p class="hint" style="margin-top:0;">Calculated API cost of Claude Code development sessions (writing/debugging this platform's own code), computed from real captured tokens via the same versioned pricing table every other cost figure on this site uses. Entirely separate from Workbench pipeline-run cost above — the two are never combined into one number.</p>
     ${provenance(dc.canonical_source)}
     <div class="econ-grid">
       ${windowCard(`Today (${dc.display_timezone})`, dc.today)}

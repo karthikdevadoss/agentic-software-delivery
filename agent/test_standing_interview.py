@@ -812,10 +812,12 @@ class CurrentFactsTestCase(unittest.TestCase):
     def test_current_facts_are_in_every_system_prompt(self):
         for corpus in (None, make_corpus()):
             prompt = si.build_system_prompt(corpus)
-            # corrected 2026-11-29 (owner-approved)
-            self.assertIn("From March 2022 to May 2026", prompt)
-            self.assertIn("do not say I still work on NRG", prompt)
-            self.assertIn("built substantially\n  with Claude Code", prompt)
+            # corrected 2026-12-09 (Owner wording)
+            self.assertIn("beginning in March 2022, through my employer Remote GmbH", prompt)
+            self.assertIn("31 December\n  2026", prompt)
+            self.assertIn("Do not say I still work on NRG", prompt)
+            self.assertIn("Claude Code performs much of the\n  implementation under my direction", prompt)
+            self.assertNotIn("May 2026", prompt)
             self.assertIn("Berlin, Germany", prompt)
             self.assertNotIn("I still do", prompt)
             self.assertNotIn("about 20%", prompt)
@@ -824,7 +826,8 @@ class CurrentFactsTestCase(unittest.TestCase):
         fixed = si.correct_current_facts(
             "I worked at NRG from March 2022 - present. I was in the core AI team there. "
             "It cut routine work by about 20%. I handled the billing APIs.")
-        self.assertIn("March 2022 to May 2026", fixed)
+        self.assertIn("March 2022 until my client assignment ended", fixed)
+        self.assertNotIn("May 2026", fixed)
         self.assertNotIn("present", fixed)
         self.assertNotIn("core AI team", fixed)
         self.assertNotIn("20%", fixed)

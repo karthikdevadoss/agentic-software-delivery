@@ -39,31 +39,45 @@
 //     reachable as a deep link from Usage.
 // `hiddenOn` is retained as a mechanism (no destination currently uses it)
 // because removing it would delete the only per-page exclusion capability.
+// 2026-12-09 (Owner-specified presentation cleanup): seven top-level entries
+// in a fixed order, two of them groups. A group is { label, children } and
+// renders as a native <details> menu (keyboard- and screen-reader-operable
+// without extra script). Every route that left the top level is still served
+// and still linked from the pages that referenced it: For Recruiters and
+// Interviewer Brief (CV links), the Durable Agent case study (from Workbench
+// and the home page) and the Customer App (from Workbench). Owner-only and
+// internal pages (control plane, dashboard, applications, Learn, JD Match)
+// are deliberately absent. Standing Interview keeps its BL-079 gate: the
+// entry appears only when the server reports a loaded corpus.
 const CANONICAL_NAV_DESTINATIONS = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Overview" },
   { href: "/workbench", label: "Workbench" },
-  { href: "/triage", label: "Triage" },
+  { href: "/triage", label: "Incident Triage" },
   { href: "/ask-codebase", label: "Ask Codebase" },
-  // 2026-11-26 (Owner go-ahead in session): Evals joins the public nav. It is
-  // the strongest proof of measured AI quality and was never removed by a
-  // decision; Usage, Showcase and Standing Interview stay out (decisions above/below).
   { href: "/eval", label: "Evals" },
-  // 2026-11-28 (Owner-approved AI Usage Intelligence feature): the cost/value
-  // dashboard joins the public nav. Public visitors see fictional demo data only.
-  { href: "/ai-usage", label: "AI Usage" },
-  // Automation Sprint 4 (Owner decision, 2026-10-06): Showcase and Usage
-  // left the public nav (both routes stay reachable by direct link), and
-  // "For Recruiters" joined it -- the one page built from what real job
-  // postings ask for, with links to where each thing can be checked.
-  { href: "/recruiters", label: "For Recruiters" },
-  // Automation Sprint 14 (Owner decision, 2026-10-06): Interviewer Brief
-  // for the technical interviewer (post-HR). /recruiters stays HR-facing;
-  // Standing Interview stays deeper Q&A.
-  { href: "/interviewer", label: "Interviewer Brief" },
-  // Standing Interview left the public nav (Owner decision, 2026-10-21). The
-  // page and its API stay reachable by direct link; the gated-entry
-  // mechanism below (requiresEndpoint/requiresKey) is kept for reuse.
+  { label: "Usage & Cost", children: [
+    { href: "/usage", label: "Usage" },
+    { href: "/ai-usage", label: "AI Usage Intelligence" },
+  ] },
+  { label: "More", children: [
+    { href: "/how-i-build", label: "How I Build" },
+    { href: "/showcase/senior-java-ai-transformation", label: "Role Showcase" },
+    { href: "/standing-interview", label: "Standing Interview",
+      requiresEndpoint: "/api/standing-interview/status", requiresKey: "loaded" },
+    { href: "/ai-radar", label: "AI Radar" },
+    { href: "/build-story", label: "Build Story" },
+  ] },
 ];
+
+// Every link destination, groups expanded, in rendered order.
+function flattenNav(entries = CANONICAL_NAV_DESTINATIONS) {
+  const out = [];
+  for (const e of entries) {
+    if (e.children) out.push(...e.children);
+    else out.push(e);
+  }
+  return out;
+}
 
 function _isCurrentPage(href, pathname) {
   if (href === pathname) return true;
@@ -73,6 +87,7 @@ function _isCurrentPage(href, pathname) {
   // current top-level section, and the showcase slug bolds "Showcase".
   if (href === "/triage" && pathname.startsWith("/triage/")) return true;
   if (href.startsWith("/showcase/") && pathname.startsWith("/showcase/")) return true;
+  if (href === "/usage" && pathname.startsWith("/usage/")) return true;
   return false;
 }
 
@@ -81,39 +96,101 @@ function _isHiddenOnPage(hiddenOn, pathname) {
   return hiddenOn.includes(pathname);
 }
 
+const _GROUP_CSS = `
+.top-nav details.nav-group { position: relative; }
+.top-nav details.nav-group > summary { cursor: pointer; list-style: none; font-size: .88rem; font-weight: 600; }
+.top-nav details.nav-group > summary::-webkit-details-marker { display: none; }
+.top-nav details.nav-group > summary::after { content: " \u25BE"; font-size: .75em; }
+.top-nav .nav-menu { position: absolute; top: calc(100% + .55rem); left: 0; z-index: 50; display: flex;
+  flex-direction: column; gap: .6rem; min-width: 13rem; padding: .8rem .95rem; border-radius: 6px;
+  border: 1px solid rgba(127,127,127,.35); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+`;
+
+function _injectGroupCss() {
+  if (document.getElementById("nav-group-css")) return;
+  const style = document.createElement("style");
+  style.id = "nav-group-css";
+  style.textContent = _GROUP_CSS;
+  document.head.appendChild(style);
+}
+
+function _link(dest, pathname) {
+  const a = document.createElement("a");
+  a.href = dest.href;
+  if (_isCurrentPage(dest.href, pathname)) {
+    const strong = document.createElement("strong");
+    strong.textContent = dest.label;
+    a.appendChild(strong);
+  } else {
+    a.textContent = dest.label;
+  }
+  // A gated destination renders hidden and is only revealed once the server
+  // confirms it can actually serve. Fail-closed: any error leaves it hidden.
+  if (dest.requiresEndpoint) {
+    a.hidden = true;
+    a.dataset.navGated = "true";
+    fetch(dest.requiresEndpoint)
+      .then((r) => r.json())
+      .then((s) => { if (s && s[dest.requiresKey]) a.hidden = false; })
+      .catch(() => { /* stays hidden */ });
+  }
+  return a;
+}
+
 function renderCanonicalNav(containerId = "top-nav") {
   const container = document.getElementById(containerId);
   if (!container) return;
   const pathname = window.location.pathname;
   container.innerHTML = "";
-  for (const { href, label, hiddenOn, requiresEndpoint, requiresKey } of CANONICAL_NAV_DESTINATIONS) {
-    if (_isHiddenOnPage(hiddenOn, pathname)) continue;
-    // A gated destination renders hidden and is only revealed once the server
-    // confirms it can actually serve. Fail-closed: any error leaves it hidden.
-    if (requiresEndpoint) {
-      const gated = document.createElement("a");
-      gated.href = href;
-      gated.textContent = label;
-      gated.hidden = true;
-      gated.dataset.navGated = "true";
-      container.appendChild(gated);
-      fetch(requiresEndpoint)
-        .then((r) => r.json())
-        .then((s) => { if (s && s[requiresKey]) gated.hidden = false; })
-        .catch(() => { /* stays hidden */ });
+  const groups = [];
+  for (const entry of CANONICAL_NAV_DESTINATIONS) {
+    if (_isHiddenOnPage(entry.hiddenOn, pathname)) continue;
+    if (!entry.children) {
+      container.appendChild(_link(entry, pathname));
       continue;
     }
-    const a = document.createElement("a");
-    a.href = href;
-    if (_isCurrentPage(href, pathname)) {
+    const group = document.createElement("details");
+    group.className = "nav-group";
+    const summary = document.createElement("summary");
+    const current = entry.children.some((c) => _isCurrentPage(c.href, pathname));
+    if (current) {
       const strong = document.createElement("strong");
-      strong.textContent = label;
-      a.appendChild(strong);
+      strong.textContent = entry.label;
+      summary.appendChild(strong);
     } else {
-      a.textContent = label;
+      summary.textContent = entry.label;
     }
-    container.appendChild(a);
+    group.appendChild(summary);
+    const menu = document.createElement("div");
+    menu.className = "nav-menu";
+    for (const child of entry.children) menu.appendChild(_link(child, pathname));
+    group.appendChild(menu);
+    container.appendChild(group);
+    groups.push(group);
   }
+  if (!groups.length) return;
+  _injectGroupCss();
+  // Match each page's own nav colours instead of hard-coding one theme.
+  const sample = container.querySelector(":scope > a");
+  const linkColour = sample ? getComputedStyle(sample).color : "";
+  let bg = getComputedStyle(document.body).backgroundColor;
+  if (!bg || bg === "rgba(0, 0, 0, 0)" || bg === "transparent") {
+    bg = getComputedStyle(document.documentElement).backgroundColor;
+  }
+  for (const g of groups) {
+    if (linkColour) g.querySelector("summary").style.color = linkColour;
+    g.querySelector(".nav-menu").style.background = bg || "#fff";
+    // One open menu at a time.
+    g.addEventListener("toggle", () => {
+      if (g.open) groups.forEach((o) => { if (o !== g) o.open = false; });
+    });
+  }
+  document.addEventListener("click", (ev) => {
+    groups.forEach((g) => { if (g.open && !g.contains(ev.target)) g.open = false; });
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") groups.forEach((g) => { g.open = false; });
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -127,5 +204,5 @@ if (typeof document !== "undefined") {
 // Node/test environment (no `window`/`document`) exports for direct
 // unit testing of the canonical list and current-page logic.
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { CANONICAL_NAV_DESTINATIONS, _isCurrentPage, _isHiddenOnPage, renderCanonicalNav };
+  module.exports = { CANONICAL_NAV_DESTINATIONS, flattenNav, _isCurrentPage, _isHiddenOnPage, renderCanonicalNav };
 }

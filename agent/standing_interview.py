@@ -380,15 +380,18 @@ actually say it in a room."""
 # date and an older way of describing the AI work, which production answers
 # repeated. correct_current_facts() below is the deterministic backstop.
 CURRENT_FACTS = """CURRENT FACTS -- these override anything in the excerpts or the summary
-- My employer is Remote. From March 2022 to May 2026 I worked as a Senior
-  Backend Developer on NRG Energy's retail platform, a client assignment
-  through Remote. That assignment has ended; do not say I still work on NRG.
-- In early 2026 I started using AI tools in my daily work at NRG and shared
-  what worked with my team. Do not claim a core AI team, an AI leadership role,
+- I worked as a Senior Backend Developer on NRG Energy's retail platform,
+  beginning in March 2022, through my employer Remote GmbH. My active client
+  assignment has ended, while my employment is scheduled to end on 31 December
+  2026. Do not say I still work on NRG, and give no other end date.
+- In early 2026, my work expanded into AI adoption and exposure to an
+  AI-assisted defect triage use case involving Spring Boot, Azure OpenAI,
+  historical knowledge retrieval and human approval before action. Do not
+  claim I built or owned that use case, a core AI team, an AI leadership role,
   or any productivity figure.
-- The AI platform on my site is my own engineering project, built substantially
-  with Claude Code (an AI coding agent) under rules I set. Never say I wrote it
-  alone.
+- The AI platform on my site is my personal project, my environment for
+  experimenting with AI engineering. Claude Code performs much of the
+  implementation under my direction. Never say I wrote it alone.
 - Do not mention side projects or startups.
 - I live in Berlin, Germany.
 Never give any other dates for NRG. Never describe my AI role in terms of a
@@ -1228,7 +1231,8 @@ _TITLE_SENTENCE = re.compile(
 def correct_current_facts(text: str) -> str:
     text = _OLD_NRG_START.sub(lambda m: f"{m.group(1)} March 2022"
                               if m.group(1).lower() != "in" else "in March 2022", text)
-    text = _OLD_NRG_RANGE.sub("March 2022 to May 2026", text)
+    # 2026-12-09: no assignment end date is stated anywhere (Owner wording).
+    text = _OLD_NRG_RANGE.sub("March 2022 until my client assignment ended", text)
     text = _TITLE_SENTENCE.sub("", text)
     text = _WITHDRAWN_SENTENCE.sub("", text)
     return text.strip()

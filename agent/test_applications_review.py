@@ -150,9 +150,7 @@ class ApplicationsReviewNavTest(unittest.TestCase):
         self.assertNotIn("/applications", nav)
         self.assertNotIn("Applications", nav)
         self.assertNotIn("job-packs", nav)
-        # Still has For Recruiters (public HR page) — unchanged.
-        self.assertIn('{ href: "/recruiters", label: "For Recruiters" }', nav)
-        self.assertIn('{ href: "/interviewer", label: "Interviewer Brief" }', nav)
+
 
     def test_standing_interview_page_still_exists(self):
         # Out of the public nav since 2026-10-21; the page itself stays.
