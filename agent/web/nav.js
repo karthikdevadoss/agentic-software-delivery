@@ -153,6 +153,7 @@ const _NAV_GROUP_CSS = `
 .top-nav .nav-menu a { display: block; padding: .4rem .65rem; border-bottom: 0 !important; white-space: nowrap; }
 .top-nav .nav-menu a[hidden] { display: none; }
 .top-nav .nav-menu.nav-menu-flip { left: auto; right: 0; }
+.top-nav .nav-group:not([open]) > .nav-menu { display: none; }
 `;
 
 function _ensureGroupStyles() {

@@ -371,8 +371,11 @@ test.describe("Home page — shorter, nothing lost", () => {
   test("the page stays short on a laptop screen", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/");
-    // was 3984px before this change; leave room for small copy edits
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3300);
+    // was 3984px before the 2026-11-28 change; leave room for small copy edits.
+    // 2026-12-09 Owner brief: a seventh capability card (a new grid row) and the
+    // NRG/YogaCRM experience paragraphs took the page to ~3700px; cap raised
+    // from 3300 to 3800 for that owner-specified content only.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3800);
   });
 
   test("on a phone the explore tiles are a compact two-column grid of titles", async ({ page }) => {

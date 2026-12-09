@@ -20,7 +20,8 @@ test.describe("Build story", () => {
   test("is linked from Home, /how-i-build and /kraken", async ({ page }) => {
     for (const from of ["/", "/how-i-build", "/kraken"]) {
       await page.goto(from);
-      await expect(page.locator('a[href="/build-story"]').first(), from).toBeVisible();
+      // A link in the page body; the same page also sits in the nav's More menu (2026-12-09).
+      await expect(page.locator('a[href="/build-story"]:not(#top-nav a)').first(), from).toBeVisible();
     }
   });
 

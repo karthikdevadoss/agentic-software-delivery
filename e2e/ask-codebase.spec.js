@@ -11,7 +11,8 @@ test.describe("Ask the Codebase", () => {
     await page.goto("/ask-codebase");
     await expect(page.locator("h1")).toContainText("Ask the Codebase");
     await expect(page.getByText("What this demonstrates")).toBeVisible();
-    await expect(page.getByText(/zero LLM calls/i)).toBeVisible();
+    // 2026-12-09 Owner brief, section 6: the approved description.
+    await expect(page.getByText(/This page does not generate an\s+LLM answer/)).toBeVisible();
   });
 
   test("example question buttons are present so a visitor never has to invent one", async ({ page }) => {
