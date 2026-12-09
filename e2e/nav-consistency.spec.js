@@ -14,17 +14,16 @@
 
 const { test, expect } = require("@playwright/test");
 
-// Automation Sprint 4 (Owner decision): Showcase and Usage left the nav, For
-// Recruiters joined. The pages stay in PAGES below: reachable directly, and
-// still rendering the same nav as everything else.
-// 2026-11-26: Evals joined the nav.
-const CANONICAL_LABELS = ["Home", "Workbench", "Triage", "Ask Codebase", "Evals", "AI Usage", "For Recruiters", "Interviewer Brief"];
-const REMOVED_LABELS = ["Showcase", "Usage"];
-
-// Sprint 14: Learn left public navigation entirely (Owner decision), so the
-// per-page hiding rule no longer applies to any destination. The set is kept
-// empty rather than deleted so the mechanism stays visible to the next reader.
-const PAGES_WHERE_LEARN_IS_HIDDEN = new Set();
+// 2026-12-09 (Owner-specified presentation cleanup): seven top-level entries,
+// two of them groups rendered as <details> menus.
+const TOP_LEVEL = ["Overview", "Workbench", "Incident Triage", "Ask Codebase", "Evals", "Usage & Cost", "More"];
+const GROUP_LINKS = {
+  "Usage & Cost": [["/usage", "Usage"], ["/ai-usage", "AI Usage Intelligence"]],
+  "More": [["/how-i-build", "How I Build"], ["/showcase/senior-java-ai-transformation", "Role Showcase"],
+           ["/standing-interview", "Standing Interview"], ["/ai-radar", "AI Radar"], ["/build-story", "Build Story"]],
+};
+// Left the top level but still served (CV links and deep links point at them).
+const OUT_OF_NAV_BUT_SERVED = ["/recruiters", "/interviewer", "/kraken", "/case-study/durable-agent"];
 
 const PAGES = [
   "/",
@@ -40,76 +39,76 @@ const PAGES = [
   "/interviewer",
   "/eval",
   "/ai-usage",
+  "/how-i-build",
+  "/ai-radar",
+  "/build-story",
 ];
 
-async function visibleNavLabels(page) {
+async function topLevelLabels(page) {
   const nav = page.locator("#top-nav");
-  await expect(nav.locator("a")).not.toHaveCount(0, { timeout: 10_000 });
-  return nav.locator("a").allTextContents();
+  await expect(nav.locator(":scope > a")).not.toHaveCount(0, { timeout: 10_000 });
+  const items = nav.locator(":scope > a, :scope > details > summary");
+  return (await items.allTextContents()).map((t) => t.trim());
 }
 
 test.describe("Public navigation consistency", () => {
   for (const path of PAGES) {
-    const learnHidden = PAGES_WHERE_LEARN_IS_HIDDEN.has(path);
-    const expectedLabels = learnHidden ? CANONICAL_LABELS.filter((l) => l !== "Learn") : CANONICAL_LABELS;
-
-    test(`${path} renders all ${expectedLabels.length} canonical destinations, including For Recruiters`, async ({ page }) => {
+    test(`${path} renders the seven specified top-level entries in order`, async ({ page }) => {
       await page.goto(path);
-      const labels = await visibleNavLabels(page);
-      for (const expected of expectedLabels) {
-        expect(labels, `${path}'s nav must include "${expected}"`).toContain(expected);
+      expect(await topLevelLabels(page)).toEqual(TOP_LEVEL);
+      for (const [group, links] of Object.entries(GROUP_LINKS)) {
+        const menu = page.locator("#top-nav details.nav-group", { has: page.locator("summary", { hasText: group }) });
+        for (const [href, label] of links) {
+          await expect(menu.locator(`.nav-menu a[href="${href}"]`)).toHaveText(label);
+        }
       }
-      if (learnHidden) {
-        expect(labels, `${path}'s nav must NOT include "Learn" (Owner instruction 2026-09-13)`).not.toContain("Learn");
+      for (const gone of OUT_OF_NAV_BUT_SERVED) {
+        await expect(page.locator(`#top-nav a[href="${gone}"]`)).toHaveCount(0);
       }
-      for (const removed of REMOVED_LABELS) {
-        expect(labels, `${path}'s nav must NOT include "${removed}" (Automation Sprint 4)`).not.toContain(removed);
-      }
-      // A real, clickable, visible link -- not merely text.
-      await expect(page.locator("#top-nav a", { hasText: "For Recruiters" }))
-        .toHaveAttribute("href", "/recruiters");
-      await expect(page.locator("#top-nav a", { hasText: "Interviewer Brief" }))
-        .toHaveAttribute("href", "/interviewer");
     });
 
     test(`${path} nav is identical after a hard reload (direct navigation vs. in-app state)`, async ({ page }) => {
       await page.goto(path);
-      const before = (await visibleNavLabels(page)).slice().sort();
+      const before = await topLevelLabels(page);
       await page.reload();
-      const after = (await visibleNavLabels(page)).slice().sort();
-      expect(after, `${path}'s nav must not change after a hard reload`).toEqual(before);
+      expect(await topLevelLabels(page), `${path}'s nav must not change after a hard reload`).toEqual(before);
     });
   }
 
-  test("real browser journey: Showcase (direct) -> Workbench -> Triage -> Home -> For Recruiters, the nav never changes", async ({ page }) => {
-    // Showcase and Usage are no longer in the nav but must stay reachable
-    // directly, and render the same nav as every other page.
+  test("real browser journey through both menus, the nav never changes", async ({ page }) => {
     await page.goto("/showcase/senior-java-ai-transformation");
-    await expect(page.locator("#top-nav a", { hasText: "For Recruiters" })).toBeVisible();
-    await expect(page.locator("#top-nav a", { hasText: "Showcase" })).toHaveCount(0);
-
     await page.getByRole("link", { name: "Workbench", exact: true }).click();
     await expect(page).toHaveURL(/\/workbench$/);
-    await expect(page.locator("#top-nav a", { hasText: "For Recruiters" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Triage", exact: true }).click();
+    await page.getByRole("link", { name: "Incident Triage", exact: true }).click();
     await expect(page).toHaveURL(/\/triage$/);
-    await expect(page.locator("#top-nav a", { hasText: "For Recruiters" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Home", exact: true }).click();
+    await page.locator("#top-nav summary", { hasText: "Usage & Cost" }).click();
+    await page.getByRole("link", { name: "AI Usage Intelligence", exact: true }).click();
+    await expect(page).toHaveURL(/\/ai-usage$/);
+    await expect(page.locator("#top-nav summary strong", { hasText: "Usage & Cost" })).toBeVisible();
+
+    await page.locator("#top-nav summary", { hasText: "More" }).click();
+    await page.getByRole("link", { name: "How I Build", exact: true }).click();
+    await expect(page).toHaveURL(/\/how-i-build$/);
+    expect(await topLevelLabels(page)).toEqual(TOP_LEVEL);
+
+    await page.getByRole("link", { name: "Overview", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-
-    await page.locator("#top-nav").getByRole("link", { name: "For Recruiters", exact: true }).click();
-    await expect(page).toHaveURL(/\/recruiters$/);
-    await expect(page.locator("#top-nav a strong", { hasText: "For Recruiters" })).toBeVisible();
-
-    await page.locator("#top-nav").getByRole("link", { name: "Interviewer Brief", exact: true }).click();
-    await expect(page).toHaveURL(/\/interviewer$/);
-    await expect(page.locator("#top-nav a strong", { hasText: "Interviewer Brief" })).toBeVisible();
   });
 
-  test("Showcase and Usage stay reachable by direct link", async ({ request }) => {
-    for (const path of ["/showcase/senior-java-ai-transformation", "/usage"]) {
+  test("a menu opens from the keyboard and closes with Escape", async ({ page }) => {
+    await page.goto("/");
+    const more = page.locator("#top-nav details.nav-group", { has: page.locator("summary", { hasText: "More" }) });
+    await more.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    await expect(more.locator('.nav-menu a[href="/how-i-build"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(more.locator('.nav-menu a[href="/how-i-build"]')).toBeHidden();
+  });
+
+  test("pages that left the top nav are still served", async ({ request }) => {
+    for (const path of [...OUT_OF_NAV_BUT_SERVED, "/usage", "/showcase/senior-java-ai-transformation"]) {
       const r = await request.get(path);
       expect(r.status(), `${path} must still be served`).toBe(200);
     }

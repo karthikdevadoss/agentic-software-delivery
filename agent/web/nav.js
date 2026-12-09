@@ -98,12 +98,14 @@ function _isHiddenOnPage(hiddenOn, pathname) {
 
 const _GROUP_CSS = `
 .top-nav details.nav-group { position: relative; }
-.top-nav details.nav-group > summary { cursor: pointer; list-style: none; font-size: .88rem; font-weight: 600; }
+.top-nav details.nav-group > summary { cursor: pointer; list-style: none; font-size: .88rem; font-weight: 600;
+  padding-bottom: .15rem; border-bottom: 2px solid transparent; }
 .top-nav details.nav-group > summary::-webkit-details-marker { display: none; }
 .top-nav details.nav-group > summary::after { content: " \u25BE"; font-size: .75em; }
 .top-nav .nav-menu { position: absolute; top: calc(100% + .55rem); left: 0; z-index: 50; display: flex;
   flex-direction: column; gap: .6rem; min-width: 13rem; padding: .8rem .95rem; border-radius: 6px;
   border: 1px solid rgba(127,127,127,.35); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.top-nav details.nav-group:not([open]) .nav-menu { display: none; }
 `;
 
 function _injectGroupCss() {
@@ -182,7 +184,13 @@ function renderCanonicalNav(containerId = "top-nav") {
     g.querySelector(".nav-menu").style.background = bg || "#fff";
     // One open menu at a time.
     g.addEventListener("toggle", () => {
-      if (g.open) groups.forEach((o) => { if (o !== g) o.open = false; });
+      if (!g.open) return;
+      groups.forEach((o) => { if (o !== g) o.open = false; });
+      // Keep the open menu inside the viewport on narrow screens.
+      const menu = g.querySelector(".nav-menu");
+      menu.style.left = "0px";
+      const over = menu.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+      if (over > 0) menu.style.left = `${-over}px`;
     });
   }
   document.addEventListener("click", (ev) => {

@@ -7,7 +7,7 @@ test.describe("How I build with AI agents", () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/how-i-build");
     await expect(page.locator("h1")).toHaveText("How I build with AI coding agents");
-    await expect(page.locator(".iv-lede")).toContainText("written by Claude Code");
+    await expect(page.locator(".iv-lede")).toContainText("Claude Code performs much of the implementation under my direction.");
     await expect(page.locator(".hb-rules li")).toHaveCount(7);
     await expect(page.locator(".hb-caught tbody tr")).toHaveCount(4);
     await expect(page.locator("#top-nav a").first()).toBeVisible();
@@ -17,7 +17,7 @@ test.describe("How I build with AI agents", () => {
   test("is reachable from Home, /kraken and the Interviewer Brief", async ({ page }) => {
     for (const from of ["/", "/kraken", "/interviewer"]) {
       await page.goto(from);
-      await expect(page.locator('a[href="/how-i-build"]').first(), from).toBeVisible();
+      await expect(page.locator('a[href="/how-i-build"]:not(#top-nav a)').first(), from).toBeVisible();
     }
   });
 

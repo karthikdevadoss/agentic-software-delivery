@@ -22,21 +22,22 @@ const VIEWPORTS = [
   ["mobile", 390, 844],
 ];
 
-// Automation Sprint 4 (Owner decision): Showcase and Usage out, For Recruiters in.
-// Automation Sprint 14: Interviewer Brief joined. 2026-10-21: Standing Interview left.
-// 2026-11-26: Evals joined the nav after Ask Codebase.
-const CANONICAL_NAV = ["Home", "Workbench", "Triage", "Ask Codebase", "Evals", "AI Usage", "For Recruiters", "Interviewer Brief"];
+// 2026-12-09 (Owner-specified presentation cleanup): seven top-level entries.
+const CANONICAL_NAV = ["Overview", "Workbench", "Incident Triage", "Ask Codebase", "Evals", "Usage & Cost", "More"];
+const STATUS_LABELS = ["Live personal platform", "Implemented and tested locally", "Checked in CI",
+  "Experimental / optional integration"];
 
 test.describe("Home page — identity and claims", () => {
   test("the first screen names the person, the role and the separation", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Karthikeyan Devadoss");
-    await expect(page.locator(".role")).toHaveText("Senior AI Platform Engineer");
+    await expect(page.locator(".role")).toHaveText("Software Engineer | Enterprise Backend & Applied AI");
+    await expect(page.locator(".lede")).toHaveText("I am a software engineer with around 10 years of experience building enterprise backend systems using Java, Spring Boot and AWS. My current focus is applied AI, agentic systems and AI platform engineering.");
     await expect(page.locator(".meta")).toContainText("Berlin, Germany");
     // The NRG separation is the single most important truthfulness sentence
     // on the page: the platform must never read as an employer's product.
-    await expect(page.locator(".sep")).toContainText("separate from NRG");
-    await expect(page.locator(".sep")).toContainText("Since March 2022");
+    await expect(page.locator(".sep")).toContainText("Claude Code performs much of the implementation under my direction.");
+    await expect(page.locator(".evnote")).toContainText("separate from NRG and from any employer's production system");
   });
 
   test("exactly three proof cards, each with a working destination", async ({ page }) => {
@@ -53,13 +54,13 @@ test.describe("Home page — identity and claims", () => {
     }
   });
 
-  test("exactly six evidence rows, each with a status and an evidence link", async ({ page }) => {
+  test("exactly seven evidence rows, each with a specified status and an evidence link", async ({ page }) => {
     await page.goto("/");
     const rows = page.locator(".erow");
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(7);
     const count = await rows.count();
     for (let i = 0; i < count; i++) {
-      await expect(rows.nth(i).locator(".estat")).not.toBeEmpty();
+      expect(STATUS_LABELS).toContain((await rows.nth(i).locator(".estat").textContent()).trim());
       await expect(rows.nth(i).locator(".side a")).toHaveCount(1);
     }
   });
@@ -68,7 +69,7 @@ test.describe("Home page — identity and claims", () => {
     await page.goto("/");
     const mcp = page.locator(".erow").filter({ hasText: "MCP server" });
     await expect(mcp).toHaveCount(1);
-    await expect(mcp.locator(".estat")).toHaveText("Implemented and tested");
+    await expect(mcp.locator(".estat")).toHaveText("Implemented and tested locally");
   });
 
   test("how-it-runs summary is present and plainly worded", async ({ page }) => {
@@ -86,8 +87,13 @@ test.describe("Home page — identity and claims", () => {
     await expect(emp).toContainText("Blue Cross Blue Shield Association");
     await expect(emp).toContainText("Marsh");
     await expect(emp).not.toContainText("Northern Trust");
-    // no year ranges anywhere in the background block
-    await expect(page.locator(".bg")).not.toHaveText(/\b(19|20)\d{2}\b/);
+    // no year ranges in the employer list; the only dates in the background
+    // block are the Owner-specified NRG ones (2026-12-09)
+    await expect(emp).not.toHaveText(/\b(19|20)\d{2}\b/);
+    const bg = (await page.locator(".bg").innerText())
+      .replace("beginning in March 2022", "").replace("31 December 2026", "").replace("In early 2026", "");
+    expect(bg).not.toMatch(/\b(19|20)\d{2}\b/);
+    await expect(page.locator(".bg")).toContainText("My experience with YogaCRM also broadened my understanding of AI adoption");
   });
 
   test("footer cookie wording is precise and makes no legal conclusion", async ({ page }) => {
@@ -102,14 +108,13 @@ test.describe("Home page — navigation and links", () => {
   test("canonical nav renders in the exact contracted order", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("#top-nav a")).not.toHaveCount(0);
-    const labels = await page.locator("#top-nav a").allTextContents();
-    const visible = labels.map((l) => l.trim()).filter(Boolean);
-    expect(visible).toEqual(CANONICAL_NAV);
+    const labels = await page.locator("#top-nav > a, #top-nav > details > summary").allTextContents();
+    expect(labels.map((l) => l.trim())).toEqual(CANONICAL_NAV);
   });
 
   test("Home is marked as the current page on /", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#top-nav a strong")).toHaveText("Home");
+    await expect(page.locator("#top-nav a strong")).toHaveText("Overview");
   });
 
   test("no public page links to Learn or JD Match", async ({ page }) => {
@@ -297,7 +302,7 @@ test.describe("Layout, accessibility and browser quality", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText("Karthikeyan Devadoss");
     await expect(page.locator(".pcard")).toHaveCount(3);
-    await expect(page.locator(".erow")).toHaveCount(6);
+    await expect(page.locator(".erow")).toHaveCount(7);
     await ctx.close();
   });
 });
@@ -346,8 +351,8 @@ test.describe("Home page — shorter, nothing lost", () => {
   test("each evidence card shows a one-line summary and keeps the full text behind How it works", async ({ page }) => {
     await page.goto("/");
     const rows = page.locator(".ev .erow");
-    await expect(rows).toHaveCount(6);
-    for (let i = 0; i < 6; i++) {
+    await expect(rows).toHaveCount(7);
+    for (let i = 0; i < 7; i++) {
       await expect(rows.nth(i).locator(".sum")).toBeVisible();
       const more = rows.nth(i).locator("details.more");
       await expect(more.locator("p")).toBeHidden();
@@ -367,8 +372,10 @@ test.describe("Home page — shorter, nothing lost", () => {
   test("the page stays short on a laptop screen", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto("/");
-    // was 3984px before this change; leave room for small copy edits
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(3300);
+    // was 3984px before the 2026-11-28 shortening. 2026-12-09: budget raised
+    // from 3300 to 4000 for Owner-specified content (a seventh capability card
+    // and the NRG and YogaCRM paragraphs); measured 3857px after that change.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4000);
   });
 
   test("on a phone the explore tiles are a compact two-column grid of titles", async ({ page }) => {

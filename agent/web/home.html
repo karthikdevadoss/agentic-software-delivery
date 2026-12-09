@@ -123,7 +123,7 @@
   .cols li { margin-bottom: 5px; }
 
   /* evidence rows */
-  .evnote { color: var(--soft); font-size: 15.5px; margin: -6px 0 18px; max-width: 66ch; }
+  .evnote { color: var(--soft); font-size: 15.5px; margin: -6px 0 18px; max-width: 58ch; }
   .ev { border-top: 1px solid var(--line); }
   .erow { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; padding: 18px 0;
           border-bottom: 1px solid var(--line); align-items: start; }
@@ -169,6 +169,7 @@
   .emp { margin: 0 0 12px; }
   .emp span { display: inline-block; margin: 0 16px 6px 0; font-weight: 640; }
   .bg p { color: var(--soft); margin: 0; max-width: var(--prose); }
+  .bg p + p { margin-top: 10px; }
 
   /* bottom */
   .bottom { margin: 54px 0 0; padding-top: 30px; border-top: 3px solid var(--ink);
@@ -231,7 +232,7 @@
         <a class="lnk" href="https://www.linkedin.com/in/karthikeyan-devdoss/">LinkedIn</a>
         <a class="lnk" href="/how-i-build">How I build with AI agents</a>
       </div>
-      <p class="sep">This personal project is my environment for experimenting with AI engineering, developing practical understanding and exploring architectural trade-offs. Claude Code performs much of the implementation under my direction. Through the platform&#39;s development, I continue to learn how AI agents, retrieval, workflows, evaluations, governance and observability work together. It is separate from NRG.</p>
+      <p class="sep">This personal project is my environment for experimenting with AI engineering, developing practical understanding and exploring architectural trade-offs. Claude Code performs much of the implementation under my direction. Through the platform&#39;s development, I continue to learn how AI agents, retrieval, workflows, evaluations, governance and observability work together.</p>
     </div>
     <aside class="start" aria-labelledby="start-h">
       <h2 id="start-h">Start here: see it working in a minute</h2>
@@ -314,7 +315,7 @@
        credibility of an audit nobody performed. These are self-reported
        statuses with a link you can check, and the line below says so. -->
   <h2 class="sec">What is running, and how to check it</h2>
-  <p class="evnote">Everything below belongs to this personal project, not to an employer&#39;s production system. Each card says how far it goes (Live personal platform, Implemented and tested locally, Checked in CI, or Experimental / optional integration) and links to the running thing or to the source, so you can check it rather than take my word for it.</p>
+  <p class="evnote">Everything below belongs to this personal project, separate from NRG and from any employer&#39;s production system. Each card states its status and links to the running thing or to the source, so you can check it rather than take my word for it.</p>
   <div class="ev cards">
 
     <div class="erow">
@@ -332,6 +333,7 @@
         <p class="estat">Live personal platform</p>
         <h3>Durable LangGraph workflow</h3>
         <p class="sum">The workflow persists its progress, supports recovery after interruption and uses idempotency checks to prevent duplicate application of supported changes. Recovery limitations are documented in the case study.</p>
+        <details class="more"><summary>How it works</summary><p>Long-running work saves its progress as it goes, so it can pause for a human decision and continue after a restart.</p></details>
       </div>
       <div class="side"><a href="/case-study/durable-agent">Read the case study →</a></div>
     </div>
@@ -371,6 +373,7 @@
         <p class="estat">Live personal platform</p>
         <h3>Semantic retrieval</h3>
         <p class="sum">Ask Codebase performs deterministic semantic retrieval over a curated repository corpus using local embeddings and cosine similarity. This page does not generate an LLM answer. Document-access filtering is enforced in code before restricted information can be exposed.</p>
+        <details class="more"><summary>How it works</summary><p>The platform includes limited ingestion of public GitHub pull requests and issues. It does not implement enterprise-wide private GitHub, Notion or Slack knowledge integration, enterprise identity management or source ACL synchronization.</p></details>
       </div>
       <div class="side"><a href="/ask-codebase">Try Ask Codebase →</a></div>
     </div>
@@ -380,6 +383,7 @@
         <p class="estat">Live personal platform</p>
         <h3>Durable event ledger, budgets and OpenTelemetry spans</h3>
         <p class="sum">Instrumented operations emit traces and usage events. The event ledger records provider-reported token usage and calculated costs where available.</p>
+        <details class="more"><summary>How it works</summary><p>Every meaningful step and every model call is written to a durable event ledger, while OpenTelemetry spans record gateway, retrieval and approval events per run. If the ledger's database is unreachable the events are held locally and sent later rather than lost.</p></details>
       </div>
       <div class="side"><a href="/usage">Open the telemetry view →</a></div>
     </div>
