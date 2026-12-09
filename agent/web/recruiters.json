@@ -1,21 +1,21 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T21:24:34Z",
-  "commit_sha": "c2c119064b39498f9f19f718088b725064b2ba9b",
-  "branch": "fix/public-claims-accuracy",
+  "generated_at": "2026-12-09T16:52:40Z",
+  "commit_sha": "afbb949da370bbf2ccbdd63fba21a4bcf7632b89",
+  "branch": "interview-readiness-presentation-cleanup",
   "working_tree_dirty": false,
   "postings_accessed": "2026-10-06",
   "postings_note": "Thirteen English-language AI engineering job postings that were listed as open on the access date, in this order: remote first, then Berlin hybrid, Berlin on-site and other German cities. Architect-titled roles based in Germany in the same search all required German; the one architect-titled role here is EU-remote.",
   "postings_total": 13,
   "profile": {
     "name": "Karthikeyan Devadoss",
-    "headline": "Software Engineer · Enterprise backend (Java, Spring Boot, AWS) · Applied AI",
+    "headline": "Software Engineer | Enterprise Backend & Applied AI",
     "location": "Berlin, Germany",
     "work_mode": "Remote-first",
     "languages": "English (working language); German A1–A2",
     "education": "B.E. Computer Science, Madras University",
-    "nrg": "From March 2022 to May 2026 I worked as a Senior Backend Developer on NRG Energy's retail platform, a client assignment through my employer, Remote. In early 2026 I started using AI tools in my daily work there and shared what worked with my team. The platform on this page is my own engineering project, built substantially with Claude Code under rules I set, and separate from NRG.",
-    "facts_source": "Confirmed by me on 2026-10-06 (degree, languages, NRG AI team role) and 2026-10-21 (headline, work mode, NRG dates and wording, AI adoption); name, Berlin and the NRG separation also appear on the live home page.",
+    "nrg": "I worked as a Senior Backend Developer on NRG Energy's retail platform, beginning in March 2022, through my employer Remote GmbH. My active client assignment has ended, while my employment is scheduled to end on 31 December 2026. In early 2026, my work expanded into AI adoption and exposure to an AI-assisted defect triage use case involving Spring Boot, Azure OpenAI, historical knowledge retrieval and human approval before action. This personal project is my environment for experimenting with AI engineering, developing practical understanding and exploring architectural trade-offs. Claude Code performs much of the implementation under my direction. Through the platform's development, I continue to learn how AI agents, retrieval, workflows, evaluations, governance and observability work together. It is separate from NRG.",
+    "facts_source": "Confirmed by me on 2026-10-06 (degree, languages), 2026-10-21 (work mode) and 2026-12-09 (headline, NRG wording and dates, platform description); name, Berlin and the NRG separation also appear on the live home page.",
     "links": [
       {
         "label": "GitHub",
@@ -853,13 +853,13 @@
   "quotes_verified": {
     "quotes": 72,
     "against": "posting text captured on 2026-10-06",
-    "source_sha256": "7dc75df351da247816a9e588cebfe7d995642181df0f63012b02dad251c16986",
+    "source_sha256": "5ec260f3dbd1d8308be71ac011b2a5ca3f1e07b2df8ea53a61652592fc56c4cf",
     "carried_from_source_sha256": "6e93e2be9b5840bff606e6fc119a13b6dfbd28c73d46797302a9e449becc7359",
-    "carried_because": "2026-10-21 and 2026-11-25 edits changed profile, evidence links and limit text only; all 72 posting quotes are byte-identical to the verified source; 2026-11-26 edit changed profile.headline only (checked: source YAML identical apart from that key), so all 72 posting quotes are unchanged; 2026-11-28 edit changed one evidence label only ('six suites' -> 'seven suites'; checked: the parsed YAML differs in that one value), so all 72 posting quotes are unchanged; 2026-11-29 edit changed profile.headline and profile.nrg only (checked by parsing both YAML versions: no other key differs), so all 72 posting quotes are unchanged"
+    "carried_because": "2026-10-21 and 2026-11-25 edits changed profile, evidence links and limit text only; all 72 posting quotes are byte-identical to the verified source; 2026-11-26 edit changed profile.headline only (checked: source YAML identical apart from that key), so all 72 posting quotes are unchanged; 2026-11-28 edit changed one evidence label only ('six suites' -> 'seven suites'; checked: the parsed YAML differs in that one value), so all 72 posting quotes are unchanged; 2026-11-29 edit changed profile.headline and profile.nrg only (checked by parsing both YAML versions: no other key differs), so all 72 posting quotes are unchanged; 2026-12-09 edit changed profile.headline, profile.nrg and profile.facts_source only (checked by parsing both YAML versions: no other key differs), so all 72 posting quotes are unchanged"
   },
   "inputs": {
-    "agent/recruiters_source.yaml": "7dc75df351da247816a9e588cebfe7d995642181df0f63012b02dad251c16986",
-    "agent/web/case-study-durable-agent.html": "11bfa58c89c186e181b4336b4e7d39884c930fac569f0493596df01b96a4cfdf",
+    "agent/recruiters_source.yaml": "5ec260f3dbd1d8308be71ac011b2a5ca3f1e07b2df8ea53a61652592fc56c4cf",
+    "agent/web/case-study-durable-agent.html": "0a2d7c792ce889fa36d49a7b196f9402f5db1a212b90b1df987d870602da7605",
     "agent/web/eval-results.json": "f0ac99dbd476f40efcc94279c76a3c7fa13cfa1eab28e372e4a5cd9ce989944f",
     "agent/web/triage-evidence.json": "d6d7192e525e621205b8d62ef04ea70bfef2f56af6e73d0a62bdd81a9dd74853",
     "agent/web/ask-codebase-examples.json": "331fed542b645f70c4a24c6cc006cbfe238761889affb68c23ad7d8622c12d33"
