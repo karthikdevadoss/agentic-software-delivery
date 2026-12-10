@@ -783,6 +783,10 @@ async function renderSessionDetail(sessionId) {
   let d;
   try {
     const resp = await fetch(`/api/sessions/history/${encodeURIComponent(sessionId)}`);
+    if (resp.status === 401) {
+      main.innerHTML = `<section class="panel"><h2>Owner only</h2><p>${OWNER_ONLY_NOTE}</p><a data-link href="/usage">&larr; Back to Usage</a></section>`;
+      return;
+    }
     if (resp.status === 404) {
       main.innerHTML = `<section class="panel"><h2>Not Found</h2><p>No session found with id <code>${esc(sessionId)}</code>.</p><a data-link href="/usage">&larr; Back to Usage</a></section>`;
       return;
@@ -863,18 +867,33 @@ document.addEventListener("click", (e) => {
 });
 window.addEventListener("popstate", route);
 
+// 2026-12-10: raw usage logs and session details are owner-only on the
+// server (owner_auth). Public visitors get the budget caps (aggregate, safe)
+// and pointers to the public views instead of an error.
+const OWNER_ONLY_NOTE = "Raw usage logs and per-session details are visible to the platform owner only. " +
+  "Public visitors can see the live budget caps below, the evidence summary on the " +
+  '<a href="/dashboard">dashboard</a>, and cost and value analysis on clearly labelled demonstration data in ' +
+  '<a href="/ai-usage">AI Usage Intelligence</a>.';
+
 async function load() {
+  let budget = null;
+  try { budget = await (await fetch("/api/budget")).json(); } catch (e) { budget = null; }
+
   let data;
   try {
     const resp = await fetch("/api/sessions");
+    if (resp.status === 401) {
+      main.innerHTML = [
+        `<section class="panel" id="usage-owner-only"><h2>Owner only</h2><p>${OWNER_ONLY_NOTE}</p></section>`,
+        renderBudgetPanel(budget),
+      ].join("");
+      return;
+    }
     data = await resp.json();
   } catch (e) {
     main.innerHTML = `<p class="hint">Failed to load session data: ${esc(e.message)}</p>`;
     return;
   }
-
-  let budget = null;
-  try { budget = await (await fetch("/api/budget")).json(); } catch (e) { budget = null; }
 
   main.innerHTML = [
     renderBudgetPanel(budget),

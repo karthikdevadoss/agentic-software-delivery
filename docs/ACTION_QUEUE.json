@@ -573,6 +573,25 @@
       "verification_required": "Owner says keep (close as verified) or redact (apply leaks()-pattern masking to model_reply before record_event; test observed failing first).",
       "created_at_commit": "the Sprint 13 Task 2 commit (built on 3d53074)",
       "triage_log": []
+    },
+    {
+      "id": "ACT-024",
+      "source": "interview_readiness_2026_12_10",
+      "title": "DEPLOY NEEDED: production still exposes Triage promotion, durable-workflow approval and raw usage logs without the owner token",
+      "priority": "high",
+      "status": "open",
+      "scope": "agent/web_server.py (triage_promote, triage_promote_b, triage_promote_c, workflow_start/decide/continue, get_sessions_data, get_session_history, get_session_detail); agent/web/usage.js; branch interview-readiness-presentation-cleanup",
+      "reason": "Confirmed on the deployed site 2026-12-10 with probes that stop at input validation (no operation ran): POST /api/triage/scenario-a|b/promote and POST /api/workflow/{id}/decide reached validation without any owner token; GET /api/sessions and /api/sessions/history returned raw session data publicly. Promotion was gated only by the Customer App ADMIN login, whose demo password is public. Fixed on the branch: all three promote endpoints and workflow start/decide/continue use owner_auth.require_owner; /api/sessions and /api/sessions/history are owner-only; session detail is owner-only except the one curated verified Workbench run that /api/workbench/verified-run selects (public evidence linked from Workbench and Home), failing closed if that run cannot be determined. Regression: agent/test_owner_only_routes.py (observed failing against the unfixed web_server.py). Production remains vulnerable until the branch is merged and deployed with OWNER_API_TOKEN set (unset fails closed).",
+      "requires": "Owner approval to merge and deploy"
+    },
+    {
+      "id": "ACT-025",
+      "source": "interview_readiness_2026_12_09",
+      "title": "Owner decision: Standing Interview fixed facts say 'Do not mention side projects or startups', which conflicts with the YogaCRM sentence now on the home page",
+      "priority": "low",
+      "status": "open",
+      "scope": "agent/standing_interview.py CURRENT_FACTS",
+      "reason": "The 2026-12-09 cleanup applied the Owner's NRG wording to the facts block but left this line unchanged because changing it is a content decision. Until decided, Standing Interview will not mention YogaCRM while the home page does."
     }
   ]
 }

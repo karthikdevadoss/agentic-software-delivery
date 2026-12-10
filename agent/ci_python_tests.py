@@ -150,7 +150,8 @@ HERMETIC_MODULES = [
     "test_test_impact_analysis",
     "test_tools",
     "test_triage_promotion",
-    "test_workbench_approval",    # 2026-10-21: a person approves before anything changes
+    "test_workbench_approval",
+    "test_owner_only_routes",     # 2026-12-10: promote, workflow and raw usage are owner-only    # 2026-10-21: a person approves before anything changes
     "test_verify_change",
     "test_verify_claude_permissions_config",
     "test_write_tools",

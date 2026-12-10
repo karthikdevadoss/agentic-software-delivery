@@ -26,11 +26,30 @@ const DETAIL_LOAD_TIMEOUT = { timeout: 15_000 };
 // they are SKIPPED with this reason (reported as skipped, never as passed);
 // they run against production (PLAYWRIGHT_BASE_URL) or with a ledger
 // connection (EVENT_LEDGER_DATABASE_URL).
-const HAS_LIVE_LEDGER = Boolean(process.env.PLAYWRIGHT_BASE_URL || process.env.EVENT_LEDGER_DATABASE_URL);
-const NO_LEDGER_REASON = "needs the live event ledger: set PLAYWRIGHT_BASE_URL to production or EVENT_LEDGER_DATABASE_URL";
+// 2026-12-10: raw usage logs and session details are owner-only. These tests
+// therefore also need E2E_OWNER_TOKEN (the server's OWNER_API_TOKEN); without
+// it they are SKIPPED with that reason, and the anonymous test below runs.
+const OWNER_TOKEN = process.env.E2E_OWNER_TOKEN || "";
+const HAS_LIVE_LEDGER = Boolean(OWNER_TOKEN && (process.env.PLAYWRIGHT_BASE_URL || process.env.EVENT_LEDGER_DATABASE_URL));
+const NO_LEDGER_REASON = "needs the live event ledger (PLAYWRIGHT_BASE_URL or EVENT_LEDGER_DATABASE_URL) and E2E_OWNER_TOKEN";
 
-test.describe("Usage / Session History journey", () => {
+test.describe("Usage for a public visitor", () => {
+  test("raw usage logs are owner-only; the budget caps and public views are offered instead", async ({ page, request }) => {
+    expect((await request.get("/api/sessions")).status()).toBe(401);
+    expect((await request.get("/api/sessions/history")).status()).toBe(401);
+    expect((await request.get("/api/sessions/history/any-session")).status()).toBe(401);
+    await page.goto("/usage");
+    await expect(page.locator("#usage-owner-only")).toContainText("visible to the platform owner only");
+    await expect(page.locator('#usage-owner-only a[href="/ai-usage"]')).toBeVisible();
+    await expect(page.locator(".session-row")).toHaveCount(0);
+  });
+});
+
+test.describe("Usage / Session History journey (owner)", () => {
+  test.use({ extraHTTPHeaders: OWNER_TOKEN ? { "X-Owner-Token": OWNER_TOKEN } : {} });
+
   test("historical list shows real sessions and Session History panel", async ({ page }) => {
+    test.skip(!OWNER_TOKEN, "owner-only page: set E2E_OWNER_TOKEN");
     await page.goto("/usage");
     await expect(page.getByRole("heading", { name: "Session History" })).toBeVisible();
     await expect(page.getByRole("button", { name: /LOAD MORE/i })).toBeVisible();

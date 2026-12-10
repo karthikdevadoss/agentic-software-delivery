@@ -7,6 +7,7 @@ fake ledger connection whose prompt rows contain a sentinel string. If any
 query reads prompt text, or any field carries it, the sentinel shows up in
 the HTTP response and the test fails. Hermetic: no database, no network.
 """
+import os
 import json
 import pathlib
 import re
@@ -85,7 +86,12 @@ def _fake_ledger(test):
 class SessionHistoryNeverPublishesPromptTextTestCase(unittest.TestCase):
     def setUp(self):
         self.conn = _fake_ledger(self)
-        self.client = TestClient(web_server.app)
+        # 2026-12-10: session history is owner-only; prompt text must stay out
+        # even of the owner's view, so the check runs as the owner.
+        env = mock.patch.dict(os.environ, {"OWNER_API_TOKEN": "owner-token-for-tests"})
+        env.start()
+        self.addCleanup(env.stop)
+        self.client = TestClient(web_server.app, headers={"X-Owner-Token": "owner-token-for-tests"})
 
     def _assert_clean(self, body_text):
         self.assertNotIn("SENTINEL", body_text)

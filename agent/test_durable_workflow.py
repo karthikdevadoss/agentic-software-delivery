@@ -314,9 +314,14 @@ class HttpEndpointTestCase(_Fixture):
         self.ws = web_server
         self._cp = mock.patch.object(web_server, "_workflow_checkpointer", lambda: self.saver)
         self._cp.start()
-        self.client = TestClient(web_server.app)
+        # 2026-12-10: these endpoints are owner-only (test_owner_only_routes.py
+        # covers the anonymous case); this suite tests behaviour as the owner.
+        self._env = mock.patch.dict(os.environ, {"OWNER_API_TOKEN": "owner-token-for-tests"})
+        self._env.start()
+        self.client = TestClient(web_server.app, headers={"X-Owner-Token": "owner-token-for-tests"})
 
     def tearDown(self):
+        self._env.stop()
         self._cp.stop()
         super().tearDown()
 

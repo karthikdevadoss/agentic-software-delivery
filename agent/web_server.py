@@ -1738,6 +1738,7 @@ async def dashboard_page(request: Request):
     return FileResponse(str(WEB_DIR / "dashboard.html"))
 
 
+@owner_auth.require_owner
 async def get_sessions_data(request: Request):
     include_test_data = request.query_params.get("include_test_data") == "1"
     return JSONResponse(await run_in_threadpool(sessions_data.build_sessions_snapshot, include_test_data))
@@ -2482,6 +2483,7 @@ async def triage_promotion_status(request: Request):
     return JSONResponse(summary or {"available": False})
 
 
+@owner_auth.require_owner
 async def triage_promote(request: Request):
     """PROMOTE TO PRODUCTION -- the scenario's second, higher-stakes HUMAN
     APPROVAL REQUIRED action (distinct from the isolated-scenario approve
@@ -2580,6 +2582,7 @@ async def triage_promotion_status_b(request: Request):
     return JSONResponse(summary or {"available": False})
 
 
+@owner_auth.require_owner
 async def triage_promote_b(request: Request):
     """See triage_promote's docstring -- identical shape, Scenario B."""
     body = await request.json()
@@ -2668,6 +2671,7 @@ async def triage_promotion_status_c(request: Request):
     return JSONResponse(summary or {"available": False})
 
 
+@owner_auth.require_owner
 async def triage_promote_c(request: Request):
     """See triage_promote's docstring -- identical shape, Scenario C."""
     body = await request.json()
@@ -2682,6 +2686,7 @@ async def triage_promote_c(request: Request):
         return JSONResponse({"error": str(e)}, status_code=409)
 
 
+@owner_auth.require_owner
 async def get_session_history(request: Request):
     limit = int(request.query_params.get("limit", "20"))
     before = request.query_params.get("before")
@@ -2698,7 +2703,18 @@ async def get_session_history(request: Request):
 
 
 async def get_session_detail(request: Request):
+    """Owner-only (2026-12-10), with one public exception: the curated
+    verified Workbench run that /api/workbench/verified-run selects, which the
+    Workbench and home page link to as public evidence. Any other session id,
+    or any failure to determine the verified run, is refused for a visitor."""
     session_id = request.path_params["session_id"]
+    if not owner_auth.is_owner(request.headers):
+        try:
+            verified = await run_in_threadpool(session_history.get_latest_verified_workbench_run_id)
+        except Exception:  # noqa: BLE001 - fail closed
+            verified = None
+        if not verified or session_id != verified:
+            return owner_auth.unauthorized_response()
     detail = await run_in_threadpool(session_history.get_session_detail, session_id)
     if detail is None:
         return JSONResponse({"error": "no such session"}, status_code=404)
@@ -2759,6 +2775,7 @@ def _workflow_guarded(fn):
     return run
 
 
+@owner_auth.require_owner
 async def workflow_start(request: Request):
     body = await request.json()
     requirement = (body.get("requirement") or "").strip()[:durable_workflow.MAX_REQUIREMENT_CHARS + 1]
@@ -2775,6 +2792,7 @@ async def workflow_describe(request: Request):
     return JSONResponse(result, status_code=404 if result.get("status") == "not_found" else 200)
 
 
+@owner_auth.require_owner
 async def workflow_decide(request: Request):
     """Human approve/reject. Carries the binding hash of the exact proposal the
     human saw; the graph refuses a mismatch. Recorded as its own event type."""
@@ -2793,6 +2811,7 @@ async def workflow_decide(request: Request):
     return JSONResponse(result, status_code=409 if result.get("status") in ("busy", "refused") else 200)
 
 
+@owner_auth.require_owner
 async def workflow_continue(request: Request):
     """Resume after a process death. No decision is carried or accepted here;
     a workflow still waiting for approval stays waiting."""
